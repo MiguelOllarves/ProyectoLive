@@ -1,7 +1,7 @@
 /* José y Jessika V - Estado mutable de la partida */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
-  const { BASE_SPEED, CHASE_MAX } = app.CONFIG;
+  const { BASE_SPEED, CHASE_MAX, LEVEL_INTERVAL } = app.CONFIG;
 
   app.state = {
     mode: "idle",
@@ -11,6 +11,16 @@
     bestScore: 0,
     wallet: 0,
     activeGift: null,
+    level: 1,
+    levelTimer: LEVEL_INTERVAL,
+    runTime: 0,
+    dinoSpawned: false,
+    supermanCooldown: 8,
+    boostCooldown: 0,
+    boostTimer: 0,
+    wheelX: 0,
+    shakeTimer: 0,
+    overlayDelay: 0,
     coinStreak: 0,
     dialogCooldown: 3.2,
     giftParticleTimer: 0.4,

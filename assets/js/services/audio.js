@@ -17,12 +17,13 @@
     return audioCtx;
   }
 
-  function playNote(ac, freq, startOffset, duration, wave, peakGain) {
+  function playNote(ac, freq, startOffset, duration, wave, peakGain, endFreq) {
     const now = ac.currentTime + startOffset;
     const osc = ac.createOscillator();
     const gain = ac.createGain();
     osc.type = wave;
     osc.frequency.setValueAtTime(freq, now);
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + duration);
     gain.gain.setValueAtTime(peakGain, now);
     gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
     osc.connect(gain);
@@ -39,6 +40,42 @@
       playNote(ac, 523.25, 0, 0.16, "triangle", 0.11);
       playNote(ac, 659.25, 0.08, 0.18, "triangle", 0.11);
       playNote(ac, 783.99, 0.16, 0.26, "sine", 0.12);
+      return;
+    }
+
+    if (type === "level") {
+      playNote(ac, 440, 0, 0.12, "triangle", 0.1);
+      playNote(ac, 554.37, 0.08, 0.14, "triangle", 0.1);
+      playNote(ac, 659.25, 0.16, 0.16, "triangle", 0.11);
+      playNote(ac, 880, 0.24, 0.28, "sine", 0.12);
+      return;
+    }
+
+    if (type === "roar") {
+      playNote(ac, 145, 0, 0.34, "sawtooth", 0.14, 52);
+      playNote(ac, 110, 0.06, 0.36, "triangle", 0.12, 42);
+      return;
+    }
+
+    if (type === "superman") {
+      playNote(ac, 392, 0, 0.12, "triangle", 0.09);
+      playNote(ac, 523.25, 0.1, 0.14, "triangle", 0.1);
+      playNote(ac, 783.99, 0.2, 0.28, "sawtooth", 0.07, 987.77);
+      return;
+    }
+
+    if (type === "carHorn") {
+      playNote(ac, 420, 0, 0.11, "sawtooth", 0.08);
+      playNote(ac, 525, 0, 0.11, "sawtooth", 0.07);
+      playNote(ac, 420, 0.15, 0.16, "sawtooth", 0.08);
+      playNote(ac, 525, 0.15, 0.16, "sawtooth", 0.07);
+      playNote(ac, 95, 0.36, 0.42, "sawtooth", 0.08, 220);
+      return;
+    }
+
+    if (type === "boost") {
+      playNote(ac, 320, 0, 0.18, "sawtooth", 0.08, 860);
+      playNote(ac, 520, 0.06, 0.22, "triangle", 0.09, 1080);
       return;
     }
 

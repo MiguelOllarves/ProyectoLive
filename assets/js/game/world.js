@@ -1,7 +1,7 @@
-/* José y Jessika V - Mundo: personajes, dialogos, cielo y entidades */
+/* José y Jessika V - Mundo: personajes, dialogos, eventos epicos y entidades */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
-  const { W, GROUND_Y } = app.CONFIG;
+  const { W, GROUND_Y, PLAYER_BASE_X } = app.CONFIG;
 
   const nightStars = Array.from({ length: 34 }, (_, i) => ({
     x: ((i * 97 + 41) % (W - 20)) + 10,
@@ -11,7 +11,7 @@
   }));
 
   const player = {
-    x: 104,
+    x: PLAYER_BASE_X,
     y: GROUND_Y,
     w: 36,
     h: 48,
@@ -37,7 +37,7 @@
     scaleY: 1,
     blinkTimer: 1.8,
     dashTimer: 0,
-    phoneGlow: 0
+    inCar: false
   };
 
   const thoughtBubble = {
@@ -47,6 +47,13 @@
     partB: " la Inalcanzable"
   };
 
+  const joseDialog = {
+    text: "",
+    timer: 0,
+    maxTime: 2.6,
+    accent: "#2563eb"
+  };
+
   const jessicaDialog = {
     text: "",
     timer: 0,
@@ -54,11 +61,34 @@
     accent: "#db2777"
   };
 
-  const joseDialog = {
+  const stageBanner = {
     text: "",
+    sub: "",
     timer: 0,
-    maxTime: 2.6,
-    accent: "#2563eb"
+    maxTime: 2.8,
+    accent: "#fbbf24"
+  };
+
+  const superman = {
+    active: false,
+    x: -140,
+    y: 78,
+    vx: 310,
+    capePhase: 0
+  };
+
+  const gameoverCar = {
+    active: false,
+    phase: "idle", // "arriving" | "boarding" | "leaving" | "gone"
+    timer: 0,
+    x: W + 150,
+    stopX: 340,
+    vx: 0,
+    wheelRot: 0,
+    boardProgress: 0,
+    jessicaStartX: 0,
+    jessicaStartY: GROUND_Y,
+    hornPlayed: false
   };
 
   const clouds = [
@@ -81,6 +111,9 @@
     thoughtBubble,
     jessicaDialog,
     joseDialog,
+    stageBanner,
+    superman,
+    gameoverCar,
     clouds,
     skyBirds,
     nightStars,
