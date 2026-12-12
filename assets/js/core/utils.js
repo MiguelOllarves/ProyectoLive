@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Utilidades matematicas y de dibujo en canvas */
+/* José y Jessika V - Utilidades matematicas y de dibujo en canvas */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   function clamp(value, min, max) {
     return Math.max(min, Math.min(max, value));

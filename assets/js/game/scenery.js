@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Escenario: cielo, suelo y ambiente de cada capitulo */
+/* José y Jessika V - Escenario: cielo, suelo y ambiente de cada capitulo */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
 const { W, H, GROUND_Y } = app.CONFIG;
 const { ctx } = app.dom;

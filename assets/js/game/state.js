@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Estado mutable de la partida */
+/* José y Jessika V - Estado mutable de la partida */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
   const { BASE_SPEED, CHASE_MAX } = app.CONFIG;
 
   app.state = {

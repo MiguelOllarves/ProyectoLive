@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Persistencia de tema, record, corazones y detalles */
+/* José y Jessika V - Persistencia de tema, record, corazones y detalles */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
   const { STORAGE } = app.CONFIG;
 
   function safeGet(key) {

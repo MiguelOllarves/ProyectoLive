@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Catalogo de detalles y dialogos dinamicos */
+/* José y Jessika V - Catalogo de detalles y dialogos dinamicos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   const GIFTS = Object.freeze({
     coffee: Object.freeze({
@@ -12,13 +12,13 @@
       desc: "Un café recién colado para las guardias largas en el departamento de sistemas.",
       reaction: "Está tibio, Capitán… pero se agradece el intento.",
       bubble: "¿Café de guardia? Mmm… aceptable",
-      omamLine: "Recuerdo cómo te gusta, Teniente ♥",
+      joseLine: "Recuerdo cómo te gusta, Teniente ♥",
       tone: "desden",
       toneLabel: "Desdén coqueto",
       bonusLabel: "Aura ámbar cálida al correr",
       effect: "coffee",
       accent: "#f59e0b",
-      secret: "Aunque frente a la unidad haga cara seria, OMAM siempre recuerda cómo me gusta el café cuando estoy de guardia."
+      secret: "Aunque frente a la unidad haga cara seria, José siempre recuerda cómo me gusta el café cuando estoy de guardia."
     }),
     chocolates: Object.freeze({
       id: "chocolates",
@@ -29,7 +29,7 @@
       desc: "Sin carro ni lujos, pero escogidos uno a uno para robarle una sonrisa.",
       reaction: "Con chocolates no se compra una camioneta… dame dos.",
       bubble: "Con dulces no se paga… dame dos",
-      omamLine: "Sin carro, pero con detalle firme ♥",
+      joseLine: "Sin carro, pero con detalle firme ♥",
       tone: "desden",
       toneLabel: "Desdén con sonrisa",
       bonusLabel: "Confeti dorado al recoger monedas",
@@ -46,7 +46,7 @@
       desc: "Una fragancia delicada para una Primera Teniente que no pasa desapercibida.",
       reaction: "¿Con sueldo de TI te alcanzó para este? Buen gusto, Capitán.",
       bubble: "Buen gusto, Capitán… no lo niego",
-      omamLine: "Te mereces brillar donde pises ♥",
+      joseLine: "Te mereces brillar donde pises ♥",
       tone: "sorpresa",
       toneLabel: "Sorpresa vanidosa",
       bonusLabel: "Bruma estelar lavanda tras Jessika",
@@ -61,9 +61,9 @@
       cost: 500,
       badge: "A pie y firme",
       desc: "Rosas rojas entregadas sin carro propio, caminando hasta su puerta.",
-      reaction: "¿A pie y con rosas? Qué terco eres, OMAM… no las voy a botar.",
+      reaction: "¿A pie y con rosas? Qué terco eres, José… no las voy a botar.",
       bubble: "¿A pie con rosas? Qué terco eres ♥",
-      omamLine: "Camino mil cuadras por verte reír",
+      joseLine: "Camino mil cuadras por verte reír",
       tone: "sorpresa",
       toneLabel: "Sorpresa romántica",
       bonusLabel: "Estela continua de pétalos rojos",
@@ -78,9 +78,9 @@
       cost: 650,
       badge: "Corazón noble",
       desc: "Un obsequio sincero y respetuoso pensando primero en lo que ella más ama.",
-      reaction: "…¿Pensaste en mis hijos? Eso nadie más lo había hecho, OMAM ♥",
+      reaction: "…¿Pensaste en mis hijos? Eso nadie más lo había hecho, José ♥",
       bubble: "¿Pensaste en mis hijos?… Gracias ♥",
-      omamLine: "Quien te quiere, quiere tu mundo ♥",
+      joseLine: "Quien te quiere, quiere tu mundo ♥",
       tone: "emocion",
       toneLabel: "Guardia abajo ♥",
       bonusLabel: "Halo dorado y corazones brillantes",
@@ -109,7 +109,7 @@
       "Me escriben otros...",
       "¿A pie me vas a alcanzar?"
     ]),
-    omamStreak: Object.freeze([
+    joseStreak: Object.freeze([
       "Sin carro, pero con corazón ♥",
       "No soy ese Mayor, Teniente",
       "Por ti salto cualquier firewall",

@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Interacciones de la landing romantica */
+/* José y Jessika V - Interacciones de la landing romantica */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   const heartPalette = ["#f43f5e", "#ec4899", "#f472b6", "#c084fc", "#fde047"];
   let toastTimer = null;
@@ -112,20 +112,20 @@
       app.dom.loveRainBtn.addEventListener("click", (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         launchHeartBurst(rect.left + rect.width / 2, rect.top, 30);
-        showToast("♥ ¡Lluvia de corazones para el Capitán OMAM y la Primera Teniente Jessika V!");
+        showToast("♥ ¡Lluvia de corazones para el Capitán José y la Primera Teniente Jessika V!");
       });
     }
 
-    window.addEventListener("omam:themechange", (e) => {
+    window.addEventListener("jose:themechange", (e) => {
       showToast(`♥ Escenario activado: ${e.detail.name}`);
     });
 
-    window.addEventListener("omam:newrecord", (e) => {
+    window.addEventListener("jose:newrecord", (e) => {
       launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.6, 28);
-      showToast(`♥ ¡Nuevo récord en OMAM y Jessika V: ${e.detail.score} puntos!`);
+      showToast(`♥ ¡Nuevo récord en José y Jessika V: ${e.detail.score} puntos!`);
     });
 
-    window.addEventListener("omam:gift", (e) => {
+    window.addEventListener("jose:gift", (e) => {
       const detail = e && e.detail ? e.detail : null;
       if (!detail || !detail.gift) return;
       launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.55, detail.firstTime ? 30 : 18);

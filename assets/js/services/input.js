@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Entrada unificada: teclado, puntero y gamepad */
+/* José y Jessika V - Entrada unificada: teclado, puntero y gamepad */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   let gameVisible = true;
   let padConnected = false;

@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Configuracion global del juego */
+/* José y Jessika V - Configuracion global del juego */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   app.CONFIG = Object.freeze({
     W: 800,
@@ -15,12 +15,12 @@
     COIN_REWARD: 50,
     STREAK_DIALOG_STEP: 3,
     STORAGE: Object.freeze({
-      theme: "omam_jessika_v_theme",
-      best: "omam_jessika_v_best",
-      wallet: "omam_jessika_v_wallet",
-      gifts: "omam_jessika_v_gifts",
-      activeGift: "omam_jessika_v_active_gift",
-      legacyBest: Object.freeze(["maom_jessika_v_best", "salto_runner_best"])
+      theme: "jose_jessika_v_theme",
+      best: "jose_jessika_v_best",
+      wallet: "jose_jessika_v_wallet",
+      gifts: "jose_jessika_v_gifts",
+      activeGift: "jose_jessika_v_active_gift",
+      legacyBest: Object.freeze(["salto_runner_best"])
     })
   });
 })();

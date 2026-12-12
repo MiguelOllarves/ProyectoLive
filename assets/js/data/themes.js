@@ -1,13 +1,13 @@
-/* OMAM y Jessika V - Datos de los doce escenarios romanticos */
+/* José y Jessika V - Datos de los doce escenarios romanticos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
       app.THEMES = {
         day: {
           name: "Tarde de Flechazo",
           tag: "Día luminoso",
           chapter: "Capítulo I",
-          line: "El día en que OMAM decidió correr tras ella sin mirar atrás.",
+          line: "El día en que José decidió correr tras ella sin mirar atrás.",
           sky: ["#38bdf8", "#fbcfe8", "#fef3c7"],
           sunHalo: "rgba(254, 240, 138, 0.48)",
           sunCore: "#fde047",
@@ -147,7 +147,7 @@
           name: "Lluvia de Pétalos",
           tag: "Rosa pastel",
           chapter: "Capítulo VIII",
-          line: "Llovieron flores y OMAM no quiso soltar su mano.",
+          line: "Llovieron flores y José no quiso soltar su mano.",
           sky: ["#a5b4fc", "#fbcfe8", "#fef3c7"],
           sunHalo: "rgba(255, 255, 255, 0.45)",
           sunCore: "#fffbeb",
@@ -207,7 +207,7 @@
           name: "Muelle de los Te Quiero",
           tag: "Mar al alba",
           chapter: "Capítulo XI",
-          line: "En el muelle, el mar repitió lo que OMAM no se atrevía a decir.",
+          line: "En el muelle, el mar repitió lo que José no se atrevía a decir.",
           sky: ["#60a5fa", "#c4b5fd", "#fbcfe8"],
           sunHalo: "rgba(253, 230, 138, 0.4)",
           sunCore: "#fde68a",
@@ -227,7 +227,7 @@
           name: "Jardín de las Promesas",
           tag: "Jardín floral",
           chapter: "Capítulo XII",
-          line: "Entre flores, OMAM le prometió un para siempre.",
+          line: "Entre flores, José le prometió un para siempre.",
           sky: ["#fbcfe8", "#fde68a", "#dcfce7"],
           sunHalo: "rgba(253, 224, 71, 0.5)",
           sunCore: "#fef08a",

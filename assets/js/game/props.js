@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Objetos: obstaculos, monedas de amor y efectos */
+/* José y Jessika V - Objetos: obstaculos, monedas de amor y efectos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
 const { GROUND_Y } = app.CONFIG;
 const { ctx } = app.dom;

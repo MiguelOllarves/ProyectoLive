@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Arranque de la aplicacion */
+/* José y Jessika V - Arranque de la aplicacion */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   function boot() {
     const { dom, engine, state, storage, themeUI, giftsUI, input, site, audio } = app;

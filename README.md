@@ -1,4 +1,4 @@
-# 💘 OMAM y Jessika V — Una historia de amor sin fin
+# 💘 José y Jessika V — Una historia de amor sin fin
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FMiguelOllarves%2FProyectoLive)
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
@@ -7,9 +7,9 @@
 ![Canvas 2D](https://img.shields.io/badge/Canvas_2D-EC4899?style=for-the-badge)
 ![Vercel Ready](https://img.shields.io/badge/Vercel-Ready-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-> **OMAM y Jessika V** es una página interactiva y mini videojuego *endless runner* centrado en una historia de amor, construido con **HTML, CSS y JavaScript puro**, sin frameworks, dependencias de JavaScript ni paso de compilación. Solo se apoya en Google Fonts para la tipografía.
+> **José y Jessika V** es una página interactiva y mini videojuego *endless runner* centrado en una historia de amor, construido con **HTML, CSS y JavaScript puro**, sin frameworks, dependencias de JavaScript ni paso de compilación. Solo se apoya en Google Fonts para la tipografía.
 
-Controla a **OMAM** mientras corre sin rendirse detrás de **Jessika V**, esquivando obstáculos y atrapando monedas doradas de amor. Cuando estés a punto de alcanzarla, aparece sobre la cabeza de OMAM el pensamiento **«Jessika la Inalcanzable ♥»** mientras ella acelera entre corazones, chispas y líneas de velocidad.
+Controla a **José** mientras corre sin rendirse detrás de **Jessika V**, esquivando obstáculos y atrapando monedas doradas de amor. Cuando estés a punto de alcanzarla, aparece sobre la cabeza de José el pensamiento **«Jessika la Inalcanzable ♥»** mientras ella acelera entre corazones, chispas y líneas de velocidad.
 
 ---
 
@@ -17,11 +17,11 @@ Controla a **OMAM** mientras corre sin rendirse detrás de **Jessika V**, esquiv
 
 - **Historia interactiva animada**: toda la página está ambientada con orbes luminosos, corazones flotantes, portada SVG animada, capítulos narrativos, diario de pensamientos y lluvia celebratoria de corazones.
 - **Persecución dinámica con dos personajes**:
-  - **OMAM** (jugador): salto con altura variable, *coyote time*, *jump buffer*, parpadeo, bufanda ondeante y efecto *squash & stretch*.
-  - **Jessika V** (IA): corre adelante, salta automáticamente todos los obstáculos y acelera cuando OMAM casi la alcanza.
-- **Pensamiento «Jessika la Inalcanzable ♥»**: nube estilo cómic que brota sobre OMAM justo antes de que Jessika tome ventaja otra vez.
+  - **José** (jugador): salto con altura variable, *coyote time*, *jump buffer*, parpadeo, bufanda ondeante y efecto *squash & stretch*.
+  - **Jessika V** (IA): corre adelante, salta automáticamente todos los obstáculos y acelera cuando José casi la alcanza.
+- **Pensamiento «Jessika la Inalcanzable ♥»**: nube estilo cómic que brota sobre José justo antes de que Jessika tome ventaja otra vez.
 - **Obstáculos y ambiente vivo**: cajas, cactus, bloques dobles con púas, aves volando a baja altura y bandadas de aves en el cielo.
-- **Monedas de amor (`+50 ♥`)**: monedas doradas con corazón grabado que suman puntos y acercan a OMAM hacia Jessika.
+- **Monedas de amor (`+50 ♥`)**: monedas doradas con corazón grabado que suman puntos y acercan a José hacia Jessika.
 - **12 escenarios románticos jugables** con efectos ambientales propios (pétalos, corazones, burbujas, luciérnagas, chispas, nieve y meteoros).
 - **Audio sintetizado en vivo**: efectos retro con **Web Audio API** (sin archivos externos) y botón de silencio.
 - **Soporte multiplataforma**: teclado, clic/pantalla táctil y mandos USB/Bluetooth mediante **Gamepad API**.
@@ -90,7 +90,7 @@ ProyectoLive/
         │   ├── entities.js     # Spawns de partículas, corazones y obstáculos
         │   ├── scenery.js      # Fondo, suelo y ambiente por capítulo
         │   ├── props.js        # Obstáculos, monedas y efectos
-        │   ├── characters.js   # Dibujo de OMAM, Jessika y pensamiento
+        │   ├── characters.js   # Dibujo de José, Jessika y pensamiento
         │   └── engine.js       # Estados, física, colisiones, render y bucle
         ├── services/
         │   ├── audio.js        # Efectos sintetizados con Web Audio API
@@ -104,7 +104,7 @@ ProyectoLive/
 ### Arquitectura modular
 
 - `index.html` contiene únicamente el marcado; enlaza 6 hojas de estilo y 17 scripts clásicos con `defer` en orden de dependencias.
-- Cada archivo JS se registra en el namespace global `window.OMAM` (`app.CONFIG`, `app.THEMES`, `app.world`, `app.engine`, `app.themeUI`...), sin *bundler* ni módulos ES.
+- Cada archivo JS se registra en el namespace global `window.JOSE` (`app.CONFIG`, `app.THEMES`, `app.world`, `app.engine`, `app.themeUI`...), sin *bundler* ni módulos ES.
 - Esta decisión mantiene la compatibilidad con abrir el proyecto directamente mediante `file://`, además de funcionar en Vercel sin paso de compilación.
 - Los módulos de UI y servicios (`themeUI`, `input`, `site`) se inicializan desde `main.js`; el motor solo se arranca cuando el DOM y todos los módulos están listos.
 
@@ -145,4 +145,4 @@ npx vercel --prod
 
 ## 💖 Créditos
 
-Creado con cariño para **OMAM y Jessika V** usando HTML5 Canvas, CSS Animations, Web Audio API y Gamepad API.
+Creado con cariño para **José y Jessika V** usando HTML5 Canvas, CSS Animations, Web Audio API y Gamepad API.

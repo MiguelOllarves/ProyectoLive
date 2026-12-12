@@ -1,10 +1,10 @@
-/* OMAM y Jessika V - Personajes: OMAM, Jessika V curvilinea y bocadillos */
+/* José y Jessika V - Personajes: José, Jessika V curvilinea y bocadillos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   const { W, GROUND_Y } = app.CONFIG;
   const { ctx } = app.dom;
-  const { player, jessica, thoughtBubble, jessicaDialog, omamDialog } = app.world;
+  const { player, jessica, thoughtBubble, jessicaDialog, joseDialog } = app.world;
   const drawRoundedRect = (x, y, w, h, r) => app.utils.drawRoundedRect(ctx, x, y, w, h, r);
   const drawHeartShape = (x, y, size, color) => app.utils.drawHeartShape(ctx, x, y, size, color);
 
@@ -75,7 +75,7 @@
     ctx.lineTo(5 + legSwing, player.onGround ? -3 : -12);
     ctx.stroke();
 
-    // Cuerpo de OMAM (Capitan ingeniero TI)
+    // Cuerpo de José (Capitan ingeniero TI)
     ctx.fillStyle = "#2563eb";
     drawRoundedRect(-12, -31, 24, 20, 8);
 
@@ -470,10 +470,10 @@
 
   function drawDialogs() {
     const thoughtActive = thoughtBubble.timer > 0;
-    const blockedEdge = thoughtActive ? 298 : (omamDialog.timer > 0 ? 255 : 0);
+    const blockedEdge = thoughtActive ? 298 : (joseDialog.timer > 0 ? 255 : 0);
 
-    if (!thoughtActive && omamDialog.timer > 0) {
-      drawSpeechBubble(omamDialog, player.x + player.w / 2 + 24, "omam", 0);
+    if (!thoughtActive && joseDialog.timer > 0) {
+      drawSpeechBubble(joseDialog, player.x + player.w / 2 + 24, "jose", 0);
     }
 
     if (jessicaDialog.timer > 0) {
@@ -504,7 +504,7 @@
     const bx = Math.max(bw / 2 + 18, Math.min(W - bw / 2 - 18, headX + 38));
     const by = Math.max(bh / 2 + 18, headY - 46 + floatY);
 
-    // Burbujas del pensamiento saliendo de la cabeza de OMAM
+    // Burbujas del pensamiento saliendo de la cabeza de José
     const dots = [
       { x: headX + 4, y: Math.max(by + 28, headY - 7), r: 3.3 },
       { x: headX + 14, y: Math.max(by + 21, headY - 19), r: 5.2 }

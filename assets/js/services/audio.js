@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Audio retro sintetizado con Web Audio API */
+/* José y Jessika V - Audio retro sintetizado con Web Audio API */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   let soundEnabled = true;
   let audioCtx = null;

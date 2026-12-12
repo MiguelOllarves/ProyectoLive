@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Motor: estados, fisica, dialogos, colisiones, render y bucle */
+/* José y Jessika V - Motor: estados, fisica, dialogos, colisiones, render y bucle */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   const {
     W, H, GROUND_Y, GRAVITY, JUMP_VELOCITY, BASE_SPEED, MAX_SPEED,
@@ -8,7 +8,7 @@
   } = app.CONFIG;
   const { ctx, canvas, overlay, overlayTitle, overlayDesc, startBtn, scoreEl, bestEl, walletEl } = app.dom;
   const {
-    player, jessica, thoughtBubble, jessicaDialog, omamDialog,
+    player, jessica, thoughtBubble, jessicaDialog, joseDialog,
     obstacles, coins, particles, heartSparks, popups, clouds, skyBirds
   } = app.world;
   const { spawnParticles, spawnHeartSparks, spawnObstacle } = app.entities;
@@ -19,7 +19,7 @@
 
   let jessicaLineIndex = 0;
   let dashLineIndex = 0;
-  let omamLineIndex = 0;
+  let joseLineIndex = 0;
   let giftEventsBound = false;
 
   function resizeCanvas() {
@@ -40,12 +40,12 @@
     jessicaDialog.accent = accent;
   }
 
-  function showOmamLine(text, duration = 2.5, accent = "#2563eb") {
+  function showJoseLine(text, duration = 2.5, accent = "#2563eb") {
     if (thoughtBubble.timer > 0) return;
-    omamDialog.text = text;
-    omamDialog.maxTime = duration;
-    omamDialog.timer = duration;
-    omamDialog.accent = accent;
+    joseDialog.text = text;
+    joseDialog.maxTime = duration;
+    joseDialog.timer = duration;
+    joseDialog.accent = accent;
   }
 
   function nextFrom(list, index) {
@@ -85,7 +85,7 @@
 
     playTone("gift");
     showJessicaLine(gift.bubble, 3.2, gift.accent || "#db2777");
-    showOmamLine(gift.omamLine, 2.9, "#2563eb");
+    showJoseLine(gift.joseLine, 2.9, "#2563eb");
     spawnHeartSparks(jessica.x + jessica.w / 2, jessica.y - 34, 6);
     spawnParticles(jessica.x + jessica.w / 2, jessica.y - 28, gift.accent || "#f472b6", 12, 160);
   }
@@ -93,7 +93,7 @@
   function bindEvents() {
     if (giftEventsBound) return;
     giftEventsBound = true;
-    window.addEventListener("omam:gift", handleGiftEvent);
+    window.addEventListener("jose:gift", handleGiftEvent);
   }
 
   function startGame() {
@@ -130,7 +130,7 @@
     jessica.dashTimer = 0;
     thoughtBubble.timer = 0;
     jessicaDialog.timer = 0;
-    omamDialog.timer = 0;
+    joseDialog.timer = 0;
 
     scoreEl.textContent = "0";
     overlay.classList.add("hidden");
@@ -150,11 +150,11 @@
       isNewRecord = true;
       app.storage.setBest(app.state.bestScore);
       bestEl.textContent = app.state.bestScore;
-      window.dispatchEvent(new CustomEvent("omam:newrecord", { detail: { score: app.state.bestScore } }));
+      window.dispatchEvent(new CustomEvent("jose:newrecord", { detail: { score: app.state.bestScore } }));
     }
 
     showJessicaLine("¡Casi, Capitán! Te faltó carro ♥", 2.8, "#db2777");
-    overlayTitle.textContent = isNewRecord ? "¡Nuevo récord de amor! ♥" : "¡Casi la alcanzas, OMAM!";
+    overlayTitle.textContent = isNewRecord ? "¡Nuevo récord de amor! ♥" : "¡Casi la alcanzas, José!";
     overlayDesc.textContent = `Lograste ${total} puntos y acumulas ${app.state.wallet} ♥ para detalles. Pulsa Espacio, toca la pantalla o tu mando para volver a correr.`;
     startBtn.textContent = "Seguir persiguiéndola";
     overlay.classList.remove("hidden");
@@ -219,7 +219,7 @@
       }
     }
 
-    // Parpadeo de OMAM y Jessika V
+    // Parpadeo de José y Jessika V
     player.blinkTimer -= dt;
     if (player.blinkTimer < -0.12) {
       player.blinkTimer = 2.2 + Math.random() * 2.5;
@@ -241,8 +241,8 @@
     if (jessicaDialog.timer > 0) {
       jessicaDialog.timer = Math.max(0, jessicaDialog.timer - dt);
     }
-    if (omamDialog.timer > 0) {
-      omamDialog.timer = Math.max(0, omamDialog.timer - dt);
+    if (joseDialog.timer > 0) {
+      joseDialog.timer = Math.max(0, joseDialog.timer - dt);
     }
 
     // Corazoncitos flotantes sutiles
@@ -308,7 +308,7 @@
     app.state.hillOffsetFar = (app.state.hillOffsetFar + app.state.speed * 0.2 * dt) % 320;
     app.state.hillOffsetNear = (app.state.hillOffsetNear + app.state.speed * 0.32 * dt) % 260;
 
-    // Fisica de OMAM
+    // Fisica de José
     if (player.onGround) {
       player.coyoteTimer = 0.08;
       player.runPhase += dt * (app.state.speed / 28);
@@ -380,10 +380,10 @@
       app.state.dialogCooldown = 5.4 + Math.random() * 2.8;
     }
 
-    // Justo cuando OMAM casi la alcanza: pensamiento "Jessika la Inalcanzable" y aceleron de ella
+    // Justo cuando José casi la alcanza: pensamiento "Jessika la Inalcanzable" y aceleron de ella
     if (jessica.x - player.x <= CHASE_TRIGGER && jessica.dashTimer <= 0) {
       thoughtBubble.timer = thoughtBubble.maxTime;
-      omamDialog.timer = 0;
+      joseDialog.timer = 0;
       jessica.dashTimer = 0.9;
       app.state.chaseDistance = CHASE_MAX;
       playTone("whoosh");
@@ -429,7 +429,7 @@
       }
     }
 
-    // Hitbox amigable de OMAM
+    // Hitbox amigable de José
     const px = player.x + 7;
     const py = player.y - player.h + 6;
     const pw = player.w - 14;
@@ -485,7 +485,7 @@
           app.state.wallet = app.storage.addWallet(COIN_REWARD);
           scoreEl.textContent = Math.floor(app.state.score) + app.state.bonusScore;
           syncWalletHud();
-          window.dispatchEvent(new CustomEvent("omam:walletchange", { detail: { wallet: app.state.wallet } }));
+          window.dispatchEvent(new CustomEvent("jose:walletchange", { detail: { wallet: app.state.wallet } }));
 
           if (jessica.dashTimer <= 0) {
             app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - 38);
@@ -499,11 +499,11 @@
           spawnHeartSparks(c.x, c.y, 2);
           popups.push({ x: c.x, y: c.y - 10, text: `+${COIN_REWARD} ♥`, life: 0.78 });
 
-          // Piropo / respuesta de OMAM al lograr una racha de monedas
+          // Piropo / respuesta de José al lograr una racha de monedas
           if (app.state.coinStreak % STREAK_DIALOG_STEP === 0 && thoughtBubble.timer <= 0) {
-            const line = nextFrom(app.DIALOGS && app.DIALOGS.omamStreak, omamLineIndex);
-            omamLineIndex = line.next;
-            if (line.text) showOmamLine(line.text, 2.6, "#2563eb");
+            const line = nextFrom(app.DIALOGS && app.DIALOGS.joseStreak, joseLineIndex);
+            joseLineIndex = line.next;
+            if (line.text) showJoseLine(line.text, 2.6, "#2563eb");
           }
         }
       }

@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Entidades: particulas, corazones y obstaculos */
+/* José y Jessika V - Entidades: particulas, corazones y obstaculos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
 const { W, GROUND_Y } = app.CONFIG;
 const { particles, heartSparks, obstacles, coins } = app.world;

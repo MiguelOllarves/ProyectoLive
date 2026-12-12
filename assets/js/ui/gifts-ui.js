@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Bandeja de detalles y pensamientos secretos */
+/* José y Jessika V - Bandeja de detalles y pensamientos secretos */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
   let initialized = false;
 
   function renderReaction(gift, isFirst) {
@@ -175,7 +175,7 @@
     render();
     renderReaction(gift, firstTime);
 
-    window.dispatchEvent(new CustomEvent("omam:gift", {
+    window.dispatchEvent(new CustomEvent("jose:gift", {
       detail: { gift, firstTime, wallet, activeGift }
     }));
   }
@@ -196,7 +196,7 @@
       });
     }
 
-    window.addEventListener("omam:walletchange", render);
+    window.addEventListener("jose:walletchange", render);
   }
 
   app.giftsUI = { init, render, sendGift };

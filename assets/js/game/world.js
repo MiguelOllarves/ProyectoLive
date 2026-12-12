@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Mundo: personajes, dialogos, cielo y entidades */
+/* José y Jessika V - Mundo: personajes, dialogos, cielo y entidades */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
   const { W, GROUND_Y } = app.CONFIG;
 
   const nightStars = Array.from({ length: 34 }, (_, i) => ({
@@ -54,7 +54,7 @@
     accent: "#db2777"
   };
 
-  const omamDialog = {
+  const joseDialog = {
     text: "",
     timer: 0,
     maxTime: 2.6,
@@ -80,7 +80,7 @@
     jessica,
     thoughtBubble,
     jessicaDialog,
-    omamDialog,
+    joseDialog,
     clouds,
     skyBirds,
     nightStars,

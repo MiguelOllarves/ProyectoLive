@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Referencias unicas al DOM de la pagina y del juego */
+/* José y Jessika V - Referencias unicas al DOM de la pagina y del juego */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
   const byId = (id) => document.getElementById(id);
 
   const canvas = byId("gameCanvas");

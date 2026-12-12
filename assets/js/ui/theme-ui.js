@@ -1,6 +1,6 @@
-/* OMAM y Jessika V - Interfaz de escenarios: galeria, selector y tema activo */
+/* José y Jessika V - Interfaz de escenarios: galeria, selector y tema activo */
 (() => {
-  const app = (window.OMAM = window.OMAM || {});
+  const app = (window.JOSE = window.JOSE || {});
 
   const THEMES = app.THEMES;
   const THEME_KEYS = app.THEME_KEYS;
@@ -62,7 +62,7 @@
     });
 
     if (notify) {
-      window.dispatchEvent(new CustomEvent("omam:themechange", {
+      window.dispatchEvent(new CustomEvent("jose:themechange", {
         detail: { name: THEMES[themeKey].name }
       }));
     }
