@@ -12,9 +12,14 @@
     MAX_SPEED: 660,
     CHASE_MAX: 248,
     CHASE_TRIGGER: 88,
+    COIN_REWARD: 50,
+    STREAK_DIALOG_STEP: 3,
     STORAGE: Object.freeze({
       theme: "omam_jessika_v_theme",
       best: "omam_jessika_v_best",
+      wallet: "omam_jessika_v_wallet",
+      gifts: "omam_jessika_v_gifts",
+      activeGift: "omam_jessika_v_active_gift",
       legacyBest: Object.freeze(["maom_jessika_v_best", "salto_runner_best"])
     })
   });

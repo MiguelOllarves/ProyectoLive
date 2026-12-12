@@ -17,9 +17,30 @@
     return audioCtx;
   }
 
+  function playNote(ac, freq, startOffset, duration, wave, peakGain) {
+    const now = ac.currentTime + startOffset;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(peakGain, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+    osc.connect(gain);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.01);
+  }
+
   function play(type) {
     const ac = ensureAudio();
     if (!ac) return;
+
+    if (type === "gift") {
+      playNote(ac, 523.25, 0, 0.16, "triangle", 0.11);
+      playNote(ac, 659.25, 0.08, 0.18, "triangle", 0.11);
+      playNote(ac, 783.99, 0.16, 0.26, "sine", 0.12);
+      return;
+    }
 
     const now = ac.currentTime;
     const osc = ac.createOscillator();

@@ -12,7 +12,7 @@
     toast.textContent = message;
     toast.classList.add("show");
     clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 3400);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 3800);
   }
 
   function createAmbientHearts() {
@@ -112,7 +112,7 @@
       app.dom.loveRainBtn.addEventListener("click", (e) => {
         const rect = e.currentTarget.getBoundingClientRect();
         launchHeartBurst(rect.left + rect.width / 2, rect.top, 30);
-        showToast("♥ ¡Lluvia de corazones para OMAM y Jessika V!");
+        showToast("♥ ¡Lluvia de corazones para el Capitán OMAM y la Primera Teniente Jessika V!");
       });
     }
 
@@ -123,6 +123,13 @@
     window.addEventListener("omam:newrecord", (e) => {
       launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.6, 28);
       showToast(`♥ ¡Nuevo récord en OMAM y Jessika V: ${e.detail.score} puntos!`);
+    });
+
+    window.addEventListener("omam:gift", (e) => {
+      const detail = e && e.detail ? e.detail : null;
+      if (!detail || !detail.gift) return;
+      launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.55, detail.firstTime ? 30 : 18);
+      showToast(`${detail.gift.icon} Jessika V: «${detail.gift.reaction}»`);
     });
 
     if (app.dom.year) {

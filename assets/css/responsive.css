@@ -36,6 +36,10 @@
       .note-card.lead {
         grid-column: 1 / -1;
       }
+
+      .gift-summary {
+        grid-template-columns: 1fr;
+      }
     }
 
     @media (max-width: 980px) {
@@ -137,6 +141,20 @@
       .controls {
         justify-content: center;
         text-align: center;
+      }
+
+      .gift-tray,
+      .secrets-panel {
+        padding: 16px;
+        border-radius: 20px;
+      }
+
+      .gift-reaction {
+        padding: 14px;
+      }
+
+      .gift-reaction-quote {
+        font-size: 1.02rem;
       }
 
       .card {
