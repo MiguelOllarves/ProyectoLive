@@ -8,6 +8,149 @@
   const drawRoundedRect = (x, y, w, h, r) => app.utils.drawRoundedRect(ctx, x, y, w, h, r);
   const drawHeartShape = (x, y, size, color) => app.utils.drawHeartShape(ctx, x, y, size, color);
 
+  function drawPowerupItem(item) {
+    const bob = Math.sin(item.phase) * 5;
+    const pulse = 1 + Math.sin(item.phase * 1.4) * 0.08;
+
+    ctx.save();
+    ctx.translate(item.x, item.y + bob);
+    ctx.scale(pulse, pulse);
+
+    // Halo luminoso exterior
+    ctx.fillStyle = item.glow;
+    ctx.beginPath();
+    ctx.arc(0, 0, item.r + 7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Orbe oscuro con borde de color
+    ctx.fillStyle = "rgba(15, 6, 30, 0.9)";
+    ctx.beginPath();
+    ctx.arc(0, 0, item.r, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = item.color;
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.arc(0, 0, item.r, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Icono centrado
+    ctx.font = "16px system-ui, sans-serif";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(item.icon, 0, 1);
+
+    ctx.restore();
+  }
+
+  function drawArcadeHud() {
+    if (app.state.mode !== "playing") return;
+
+    // 1. Píldora de Combo x2–x5 (izquierda)
+    if (app.state.comboMultiplier >= 2 && app.state.comboTimer > 0) {
+      const mult = app.state.comboMultiplier;
+      const ratio = Math.max(0, Math.min(1, app.state.comboTimer / app.CONFIG.COMBO_WINDOW));
+      const color = mult >= 5 ? "#f97316" : mult >= 4 ? "#ec4899" : mult >= 3 ? "#f43f5e" : "#fbbf24";
+      const label = mult >= 5 ? "COMBO x5 🔥" : `COMBO x${mult} ♥`;
+
+      ctx.save();
+      ctx.font = '900 12.5px "Outfit", system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const bw = Math.max(106, tw + 24);
+      const bx = 14;
+      const by = 48;
+
+      ctx.fillStyle = "rgba(15, 6, 30, 0.82)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 32, 11);
+      ctx.fill();
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.fillStyle = color;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, bx + bw / 2, by + 13);
+
+      // Barra de tiempo del combo
+      ctx.fillStyle = "rgba(255, 255, 255, 0.16)";
+      drawRoundedRect(bx + 8, by + 23, bw - 16, 4, 2);
+      ctx.fillStyle = color;
+      drawRoundedRect(bx + 8, by + 23, (bw - 16) * ratio, 4, 2);
+      ctx.restore();
+    }
+
+    // 2. Power-ups activos (derecha)
+    const activePows = [];
+    if (app.state.powerups.shield > 0) activePows.push({ icon: "🛡️", sec: Math.ceil(app.state.powerups.shield), color: "#38bdf8" });
+    if (app.state.powerups.magnet > 0) activePows.push({ icon: "🧲", sec: Math.ceil(app.state.powerups.magnet), color: "#f43f5e" });
+    if (app.state.powerups.doubleJump > 0) activePows.push({ icon: "🪽", sec: Math.ceil(app.state.powerups.doubleJump), color: "#fde047" });
+
+    if (activePows.length) {
+      ctx.save();
+      ctx.font = '800 11.5px "Outfit", system-ui, sans-serif';
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      let rightEdge = W - 14;
+      for (let i = activePows.length - 1; i >= 0; i--) {
+        const p = activePows[i];
+        const txt = `${p.icon} ${p.sec}s`;
+        const bw = 60;
+        const bx = rightEdge - bw;
+        const by = 48;
+        ctx.fillStyle = "rgba(15, 6, 30, 0.82)";
+        ctx.beginPath();
+        ctx.roundRect(bx, by, bw, 26, 13);
+        ctx.fill();
+        ctx.strokeStyle = p.color;
+        ctx.lineWidth = 1.8;
+        ctx.stroke();
+        ctx.fillStyle = "#fff5f9";
+        ctx.fillText(txt, bx + bw / 2, by + 13.5);
+        rightEdge -= bw + 6;
+      }
+      ctx.restore();
+    }
+
+    // 3. Misión rápida activa (centro superior, cede paso si hay stageBanner)
+    const activeM = app.missions && app.missions.getActive();
+    if (activeM && (!stageBanner || stageBanner.timer <= 0)) {
+      const { mission, progress, target, justCompleted } = activeM;
+      const ratio = Math.max(0, Math.min(1, progress / target));
+      const label = justCompleted
+        ? `🏆 ¡Listo! +${mission.reward} ♥`
+        : `🎯 ${mission.label} (${progress}/${target}) · +${mission.reward} ♥`;
+
+      ctx.save();
+      ctx.font = '700 11px "Outfit", system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      const bw = Math.max(190, tw + 24);
+      const bx = W / 2 - bw / 2;
+      const by = 10;
+
+      ctx.fillStyle = "rgba(15, 6, 30, 0.78)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, 26, 13);
+      ctx.fill();
+      ctx.strokeStyle = justCompleted ? "#4ade80" : "rgba(244, 114, 182, 0.55)";
+      ctx.lineWidth = 1.6;
+      ctx.stroke();
+
+      // Progreso sutil debajo del texto
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      drawRoundedRect(bx + 12, by + 20, bw - 24, 3, 1.5);
+      ctx.fillStyle = justCompleted ? "#4ade80" : "#fbbf24";
+      drawRoundedRect(bx + 12, by + 20, (bw - 24) * ratio, 3, 1.5);
+
+      ctx.fillStyle = justCompleted ? "#86efac" : "#fff5f9";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(label, W / 2, by + 11.5);
+      ctx.restore();
+    }
+  }
+
   function drawObstacle(o) {
     const y = GROUND_Y - o.h;
 
@@ -730,6 +873,8 @@
 
   app.props = {
     drawObstacle,
+    drawPowerupItem,
+    drawArcadeHud,
     drawSuperman,
     drawGameoverCar,
     drawStageBanner,

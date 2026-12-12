@@ -32,7 +32,7 @@
     osc.stop(now + duration + 0.01);
   }
 
-  function play(type) {
+  function play(type, multiplier = 1) {
     const ac = ensureAudio();
     if (!ac) return;
 
@@ -43,11 +43,28 @@
       return;
     }
 
-    if (type === "level") {
-      playNote(ac, 440, 0, 0.12, "triangle", 0.1);
-      playNote(ac, 554.37, 0.08, 0.14, "triangle", 0.1);
-      playNote(ac, 659.25, 0.16, 0.16, "triangle", 0.11);
-      playNote(ac, 880, 0.24, 0.28, "sine", 0.12);
+    if (type === "level" || type === "mission") {
+      playNote(ac, 440, 0, 0.11, "triangle", 0.1);
+      playNote(ac, 554.37, 0.07, 0.13, "triangle", 0.1);
+      playNote(ac, 659.25, 0.14, 0.15, "triangle", 0.11);
+      playNote(ac, 880, 0.22, 0.26, "sine", 0.12);
+      return;
+    }
+
+    if (type === "powerup") {
+      playNote(ac, 520, 0, 0.1, "sine", 0.11, 780);
+      playNote(ac, 780, 0.08, 0.18, "triangle", 0.12, 1180);
+      return;
+    }
+
+    if (type === "shieldBreak") {
+      playNote(ac, 620, 0, 0.14, "sawtooth", 0.11, 210);
+      playNote(ac, 880, 0.06, 0.18, "triangle", 0.09, 440);
+      return;
+    }
+
+    if (type === "doubleJump") {
+      playNote(ac, 420, 0, 0.12, "triangle", 0.12, 860);
       return;
     }
 
@@ -94,9 +111,10 @@
       osc.start(now);
       osc.stop(now + 0.14);
     } else if (type === "coin") {
+      const pitchBoost = 1 + Math.min(4, Math.max(0, multiplier - 1)) * 0.11;
       osc.type = "sine";
-      osc.frequency.setValueAtTime(740, now);
-      osc.frequency.setValueAtTime(1040, now + 0.06);
+      osc.frequency.setValueAtTime(740 * pitchBoost, now);
+      osc.frequency.setValueAtTime(1040 * pitchBoost, now + 0.06);
       gain.gain.setValueAtTime(0.13, now);
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
       osc.start(now);

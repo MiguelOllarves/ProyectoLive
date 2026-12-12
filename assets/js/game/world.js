@@ -1,4 +1,4 @@
-/* José y Jessika V - Mundo: personajes, dialogos, eventos epicos y entidades */
+/* José y Jessika V - Mundo: personajes, dialogos, power-ups, eventos epicos y entidades */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
   const { W, GROUND_Y, PLAYER_BASE_X } = app.CONFIG;
@@ -17,6 +17,7 @@
     h: 48,
     vy: 0,
     onGround: true,
+    airJumpsLeft: 0,
     coyoteTimer: 0,
     runPhase: 0,
     scaleX: 1,
@@ -43,7 +44,7 @@
   const thoughtBubble = {
     timer: 0,
     maxTime: 3.5,
-    partA: "Jessika",
+    partA: app.profile ? app.profile.get().sheShort : "Jessika",
     partB: " la Inalcanzable"
   };
 
@@ -79,7 +80,7 @@
 
   const gameoverCar = {
     active: false,
-    phase: "idle", // "arriving" | "boarding" | "leaving" | "gone"
+    phase: "idle",
     timer: 0,
     x: W + 150,
     stopX: 340,
@@ -119,6 +120,7 @@
     nightStars,
     obstacles: [],
     coins: [],
+    powerupItems: [],
     particles: [],
     heartSparks: [],
     popups: []

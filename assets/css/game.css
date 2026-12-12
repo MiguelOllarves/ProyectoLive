@@ -297,6 +297,41 @@
       transform: translateY(1px) scale(0.98);
     }
 
+    .overlay-actions {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .btn-wa {
+      appearance: none;
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      color: #fff;
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 0.86rem;
+      padding: 10px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(22, 163, 74, 0.4);
+      transition: transform 0.12s ease, filter 0.15s ease;
+    }
+
+    .btn-wa[hidden] {
+      display: none;
+    }
+
+    .btn-wa:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-wa:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
     .controls {
       margin-top: 12px;
       display: flex;

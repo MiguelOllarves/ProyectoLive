@@ -9,7 +9,7 @@
   }
 
   function boot() {
-    const { dom, engine, state, storage, themeUI, giftsUI, input, site, audio, pwa } = app;
+    const { dom, engine, state, storage, themeUI, giftsUI, viralUI, input, site, audio, pwa } = app;
 
     engine.initCanvas();
     window.addEventListener("resize", engine.initCanvas);
@@ -25,6 +25,7 @@
 
     themeUI.init();
     if (giftsUI) giftsUI.init();
+    if (viralUI) viralUI.init();
 
     const handleToggleSound = (e) => {
       e.stopPropagation();

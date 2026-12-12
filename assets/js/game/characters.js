@@ -37,10 +37,22 @@
       drawGiftAura(px, py - 24, 22, "#f59e0b");
     }
 
-    // Estela de fuego cuando José activa el Impulso
-    if (app.state.boostTimer > 0 && app.state.mode === "playing") {
+    // Power-up Iman: ondas magneticas atrayendo monedas
+    if (app.state.powerups && app.state.powerups.magnet > 0 && app.state.mode === "playing") {
       ctx.save();
-      ctx.globalAlpha = Math.min(0.9, app.state.boostTimer * 1.4);
+      const ring = 24 + ((app.state.time * 28) % 18);
+      ctx.strokeStyle = "rgba(244, 63, 94, 0.45)";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(px, py - 24, ring, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Estela de fuego cuando José activa el Impulso o llega a Combo x5
+    if ((app.state.boostTimer > 0 || app.state.comboMultiplier >= 5) && app.state.mode === "playing") {
+      ctx.save();
+      ctx.globalAlpha = app.state.boostTimer > 0 ? Math.min(0.9, app.state.boostTimer * 1.4) : 0.65;
       ctx.strokeStyle = "#f97316";
       ctx.lineWidth = 3;
       ctx.lineCap = "round";
@@ -51,6 +63,29 @@
         ctx.lineTo(px - 38 - (i % 2) * 10, fy);
         ctx.stroke();
       }
+      ctx.restore();
+    }
+
+    // Parpadeo breve de invencibilidad tras salvarse con Escudo
+    if (app.state.invincibleTimer > 0 && Math.floor(app.state.time * 18) % 2 === 0) {
+      ctx.save();
+      ctx.globalAlpha = 0.52;
+    } else {
+      ctx.save();
+    }
+
+    // Alas doradas de Doble Salto detras de la espalda
+    if (app.state.powerups && app.state.powerups.doubleJump > 0 && app.state.mode === "playing") {
+      const flap = Math.sin(app.state.time * 16) * 5;
+      ctx.save();
+      ctx.translate(px, py - 28);
+      ctx.fillStyle = "rgba(254, 240, 138, 0.9)";
+      ctx.beginPath();
+      ctx.moveTo(-8, 0);
+      ctx.quadraticCurveTo(-24, -14 + flap, -30, -2 + flap);
+      ctx.quadraticCurveTo(-18, 6, -8, 4);
+      ctx.closePath();
+      ctx.fill();
       ctx.restore();
     }
 
@@ -149,6 +184,22 @@
     ctx.beginPath();
     ctx.arc(2, -35, 2.6, 0, Math.PI * 2);
     ctx.fill();
+
+    ctx.restore();
+
+    // Burbuja de Escudo protector alrededor de José
+    if (app.state.powerups && app.state.powerups.shield > 0 && app.state.mode === "playing") {
+      const pulse = 1 + Math.sin(app.state.time * 7) * 0.05;
+      ctx.save();
+      ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
+      ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(px, py - 25, 29 * pulse, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
 
     ctx.restore();
   }

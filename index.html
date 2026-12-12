@@ -29,7 +29,7 @@
     <div class="splash-card">
       <div class="splash-crest" aria-hidden="true">♥</div>
       <span class="splash-eyebrow">Una historia de amor sin fin</span>
-      <h2 class="splash-title">José y <span>Jessika V</span></h2>
+      <h2 class="splash-title"><span class="splash-he" data-name-he>José</span> y <span data-name-she>Jessika V</span></h2>
       <p class="splash-credit">✨ Creado por <strong>MAOM IA</strong> ✨</p>
       <p class="splash-sub">Toca la pantalla para saltar. Al entrar se abrirá en modo juego a pantalla completa.</p>
       <div class="splash-bar" aria-hidden="true"><span></span></div>
@@ -55,14 +55,14 @@
           <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" />
         </svg>
       </span>
-      José y Jessika V
+      <span data-name-pair>José y Jessika V</span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Menú principal">
       <a href="#jugar">Jugar</a>
+      <a href="#personalizar">Personalizar</a>
       <a href="#detalles">Detalles</a>
       <a href="#historia">La historia</a>
       <a href="#escenarios">Escenarios</a>
-      <a href="#promesas">Pensamientos</a>
       <a href="#faq">Preguntas</a>
     </nav>
     <a class="btn btn-main btn-nav nav-cta" href="#jugar">Perseguir a Jessika ♥</a>
@@ -79,7 +79,7 @@
         <span class="badge"><span class="pulse-heart" aria-hidden="true">♥</span> Capitán TI · Primera Teniente TI</span>
         <h1>
           <span class="script-sub">Una historia de amor</span>
-          José y <span class="grad">Jessika V</span>
+          <span data-name-he>José</span> y <span class="grad" data-name-she>Jessika V</span>
         </h1>
         <p class="hero-lead">
           <strong>José</strong> (38 años, Capitán ingeniero en sistemas asimilado, ex-Inteligencia Militar, humilde y sin carro ni casa propia) corre sin rendirse tras la Primera Teniente <strong>Jessika V</strong> — madre soltera, coqueta, exigente y rodeada de mensajes tras la mentira de un Mayor casado. Esquiva obstáculos, reúne corazones para enviarle detalles y descubre por qué siempre vuelve a ser <strong>«Jessika la Inalcanzable»</strong>.
@@ -275,7 +275,7 @@
           <header class="hud">
             <div class="brand">
               <span class="brand-heart" aria-hidden="true">♥</span>
-              <h1>José y Jessika V</h1>
+              <h1 data-name-pair>José y Jessika V</h1>
               <span class="level-badge" id="levelEl">Nv. 1</span>
             </div>
             <div class="stats">
@@ -313,7 +313,7 @@
             <!-- HUD compacto visible en pantalla completa / móvil horizontal -->
             <div class="fs-hud" aria-label="Marcador en pantalla completa">
               <div class="fs-pills">
-                <span class="fs-pill fs-brand">♥ José y Jessika V</span>
+                <span class="fs-pill fs-brand">♥ <span data-name-pair>José y Jessika V</span></span>
                 <span class="fs-pill" id="fsLevelEl">Nv. 1</span>
                 <span class="fs-pill">Pts <strong id="fsScoreEl">0</strong></span>
                 <span class="fs-pill fs-wallet" id="fsWalletEl">0 ♥</span>
@@ -335,9 +335,12 @@
 
             <div class="overlay" id="overlay">
               <div class="card">
-                <h2 id="overlayTitle">José y Jessika V ♥</h2>
-                <p id="overlayDesc">Toca la pantalla o pulsa Espacio para saltar. ¡Esquiva todo y no dejes que se vaya en carro!</p>
-                <button class="btn-primary" id="startBtn" type="button">Jugar 🔥</button>
+                <h2 id="overlayTitle"><span data-name-pair>José y Jessika V</span> ♥</h2>
+                <p id="overlayDesc">Toca la pantalla o pulsa Espacio para saltar. Combos x2–x5, 🛡️ Escudo, 🧲 Imán, 🪽 Doble Salto y misiones en vivo.</p>
+                <div class="overlay-actions">
+                  <button class="btn-primary" id="startBtn" type="button">Jugar 🔥</button>
+                  <button class="btn-wa" id="challengeBtn" type="button" hidden>💬 Retar por WhatsApp</button>
+                </div>
               </div>
             </div>
 
@@ -368,7 +371,39 @@
         </div>
       </div>
 
-      <p class="play-hint">Tus récords, corazones acumulados y detalles enviados se guardan automáticamente en este navegador.</p>
+      <p class="play-hint">Tus récords, corazones acumulados, misiones y detalles se guardan automáticamente en este navegador.</p>
+    </section>
+
+    <section class="section" id="personalizar">
+      <div class="section-head reveal">
+        <span class="eyebrow">Crea tu propia historia · Viral</span>
+        <h2>Pon tu nombre y el de tu crush en el juego</h2>
+        <p>Genera un enlace personalizado con sus nombres (<code>?el=...&amp;ella=...</code>) y mándaselo por WhatsApp para retarla o dedicarle su propia carrera.</p>
+      </div>
+
+      <div class="customizer-card reveal">
+        <div class="customizer-inputs">
+          <label class="field-group">
+            <span>Él (quien corre atrás)</span>
+            <input type="text" id="customHeInput" maxlength="18" placeholder="Ej: Carlos" autocomplete="off" />
+          </label>
+          <label class="field-group">
+            <span>Ella (la Inalcanzable ♥)</span>
+            <input type="text" id="customSheInput" maxlength="18" placeholder="Ej: María" autocomplete="off" />
+          </label>
+        </div>
+
+        <div class="customizer-link-box">
+          <span class="customizer-link-label">Tu enlace listo para compartir:</span>
+          <code id="customPreviewUrl"></code>
+        </div>
+
+        <div class="customizer-actions">
+          <button class="btn btn-main" id="customApplyBtn" type="button">▶ Probar ahora</button>
+          <button class="btn btn-wa-lg" id="customWaBtn" type="button">💬 Enviar por WhatsApp</button>
+          <button class="btn btn-ghost" id="customCopyBtn" type="button">📋 Copiar enlace</button>
+        </div>
+      </div>
     </section>
 
     <section class="section" id="detalles">
@@ -583,6 +618,7 @@
 
   <!-- Configuracion, datos y nucleo -->
   <script defer src="assets/js/core/config.js"></script>
+  <script defer src="assets/js/core/profile.js"></script>
   <script defer src="assets/js/data/themes.js"></script>
   <script defer src="assets/js/data/gifts.js"></script>
   <script defer src="assets/js/core/dom.js"></script>
@@ -595,6 +631,7 @@
 
   <!-- Motor del juego -->
   <script defer src="assets/js/game/entities.js"></script>
+  <script defer src="assets/js/game/missions.js"></script>
   <script defer src="assets/js/game/scenery.js"></script>
   <script defer src="assets/js/game/props.js"></script>
   <script defer src="assets/js/game/characters.js"></script>
@@ -604,6 +641,7 @@
   <script defer src="assets/js/services/input.js"></script>
   <script defer src="assets/js/ui/theme-ui.js"></script>
   <script defer src="assets/js/ui/gifts-ui.js"></script>
+  <script defer src="assets/js/ui/viral-ui.js"></script>
   <script defer src="assets/js/ui/site.js"></script>
 
   <!-- Arranque de la aplicacion -->

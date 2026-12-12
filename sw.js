@@ -1,5 +1,5 @@
 /* José y Jessika V - Service Worker PWA (cache offline y actualizaciones limpias) */
-const CACHE_NAME = "jose-jessika-v-pwa-v3";
+const CACHE_NAME = "jose-jessika-v-pwa-v4";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
@@ -15,6 +15,7 @@ const PRECACHE_ASSETS = [
   "./assets/css/animations.css",
   "./assets/css/responsive.css",
   "./assets/js/core/config.js",
+  "./assets/js/core/profile.js",
   "./assets/js/data/themes.js",
   "./assets/js/data/gifts.js",
   "./assets/js/core/dom.js",
@@ -25,6 +26,7 @@ const PRECACHE_ASSETS = [
   "./assets/js/services/audio.js",
   "./assets/js/services/pwa.js",
   "./assets/js/game/entities.js",
+  "./assets/js/game/missions.js",
   "./assets/js/game/scenery.js",
   "./assets/js/game/props.js",
   "./assets/js/game/characters.js",
@@ -32,6 +34,7 @@ const PRECACHE_ASSETS = [
   "./assets/js/services/input.js",
   "./assets/js/ui/theme-ui.js",
   "./assets/js/ui/gifts-ui.js",
+  "./assets/js/ui/viral-ui.js",
   "./assets/js/ui/site.js",
   "./assets/js/main.js"
 ];

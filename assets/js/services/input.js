@@ -230,7 +230,7 @@
 
     if (stage) {
       stage.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("#startBtn, #touchControls, #touchBoostBtn, .fs-hud")) return;
+        if (e.target.closest("#startBtn, #challengeBtn, #touchControls, #touchBoostBtn, .fs-hud")) return;
         app.engine.press();
       });
     }

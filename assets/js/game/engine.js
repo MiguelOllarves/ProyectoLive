@@ -1,32 +1,41 @@
-/* José y Jessika V - Motor: estados, niveles, obstaculos epicos, carro gameover y bucle */
+/* José y Jessika V - Motor: estados, combos x2-x5, power-ups, misiones, niveles y carro gameover */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
   const {
-    W, H, GROUND_Y, GRAVITY, JUMP_VELOCITY, BASE_SPEED, MAX_SPEED,
+    W, H, GROUND_Y, GRAVITY, JUMP_VELOCITY, DOUBLE_JUMP_VELOCITY, BASE_SPEED, MAX_SPEED,
     PLAYER_BASE_X, PLAYER_MIN_X, PLAYER_MAX_X,
-    CHASE_MAX, CHASE_TRIGGER, COIN_REWARD, STREAK_DIALOG_STEP,
-    LEVEL_INTERVAL, BOOST_COOLDOWN
+    CHASE_MAX, CHASE_TRIGGER, COIN_REWARD, COMBO_WINDOW, STREAK_DIALOG_STEP,
+    LEVEL_INTERVAL, BOOST_COOLDOWN, POWERUP_INTERVAL_MIN, POWERUP_INTERVAL_MAX,
+    MAGNET_DURATION, DOUBLE_JUMP_DURATION, SHIELD_DURATION
   } = app.CONFIG;
   const {
-    ctx, canvas, overlay, overlayTitle, overlayDesc, startBtn,
+    ctx, canvas, overlay, overlayTitle, overlayDesc, startBtn, challengeBtn,
     scoreEl, bestEl, walletEl, levelEl,
     fsScoreEl, fsLevelEl, fsWalletEl, touchBoostBtn
   } = app.dom;
   const {
     player, jessica, thoughtBubble, jessicaDialog, joseDialog, stageBanner,
-    superman, gameoverCar, obstacles, coins, particles, heartSparks, popups, clouds, skyBirds
+    superman, gameoverCar, obstacles, coins, powerupItems,
+    particles, heartSparks, popups, clouds, skyBirds
   } = app.world;
-  const { spawnParticles, spawnHeartSparks, spawnObstacle } = app.entities;
+  const { spawnParticles, spawnHeartSparks, spawnPowerup, spawnObstacle } = app.entities;
   const { drawBackground, drawGround } = app.scenery;
-  const { drawObstacle, drawSuperman, drawGameoverCar, drawStageBanner, drawCoin, drawEffects } = app.props;
+  const {
+    drawObstacle, drawPowerupItem, drawArcadeHud,
+    drawSuperman, drawGameoverCar, drawStageBanner, drawCoin, drawEffects
+  } = app.props;
   const { drawPlayer, drawJessica, drawDialogs, drawThoughtBubble } = app.characters;
   const playTone = app.audio.play;
 
   let jessicaLineIndex = 0;
   let dashLineIndex = 0;
   let joseLineIndex = 0;
-  let giftEventsBound = false;
+  let eventsBound = false;
+
+  function getNames() {
+    return app.profile ? app.profile.get() : { he: "José", she: "Jessika V", sheShort: "Jessika" };
+  }
 
   function resizeCanvas() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -57,7 +66,7 @@
     touchBoostBtn.classList.toggle("cooling", playing && app.state.boostCooldown > 0);
   }
 
-  function showStageBanner(text, sub = "", accent = "#fbbf24", duration = 2.7) {
+  function showStageBanner(text, sub = "", accent = "#fbbf24", duration = 2.6) {
     stageBanner.text = text;
     stageBanner.sub = sub;
     stageBanner.accent = accent;
@@ -85,6 +94,25 @@
     return { text: list[index % list.length], next: (index + 1) % list.length };
   }
 
+  function recordMission(eventType, value = 1) {
+    if (!app.missions) return;
+    const res = app.missions.record(eventType, value);
+    if (res && res.completed) {
+      playTone("mission");
+      syncWalletHud();
+      showStageBanner("🏆 ¡MISIÓN CUMPLIDA!", `${res.mission.label} · +${res.mission.reward} ♥`, "#4ade80", 2.4);
+      spawnHeartSparks(player.x + player.w / 2, player.y - 44, 6);
+    }
+  }
+
+  function calcComboMultiplier(count) {
+    if (count >= 10) return 5;
+    if (count >= 7) return 4;
+    if (count >= 4) return 3;
+    if (count >= 2) return 2;
+    return 1;
+  }
+
   function advanceScenarioLevel() {
     app.state.level += 1;
     app.state.levelTimer = LEVEL_INTERVAL;
@@ -95,32 +123,28 @@
       const nextKey = keys[(idx + 1) % keys.length];
       if (app.themeUI) app.themeUI.set(nextKey, false);
       const theme = app.THEMES[nextKey];
-      showStageBanner(
-        `✦ NIVEL ${app.state.level} · ${theme.chapter} ✦`,
-        theme.name,
-        "#f472b6",
-        2.9
-      );
+      showStageBanner(`✦ NIVEL ${app.state.level} · ${theme.chapter} ✦`, theme.name, "#f472b6", 2.8);
     }
 
     playTone("level");
     spawnHeartSparks(W * 0.5, 90, 5);
     syncHudCounters(Math.floor(app.state.score) + app.state.bonusScore);
+    recordMission("level", app.state.level);
 
-    // En ciertos niveles (Nv. 2, 4, 6...) pasa Superman volando por encima
     if (app.state.level >= 2 && !superman.active) {
       launchSuperman();
     }
   }
 
   function launchSuperman() {
+    const { she } = getNames();
     superman.active = true;
     superman.x = -110;
     superman.y = 64 + Math.random() * 28;
     superman.vx = 300 + Math.min(120, app.state.level * 18);
     superman.capePhase = 0;
     playTone("superman");
-    showStageBanner("🦸 ¡MIRA ARRIBA! ¡SUPERMAN!", "Ni volando alcanza a Jessika V", "#38bdf8", 2.5);
+    showStageBanner("🦸 ¡MIRA ARRIBA! ¡SUPERMAN!", `Ni volando alcanza a ${she}`, "#38bdf8", 2.4);
   }
 
   function emitActiveGiftTrail() {
@@ -144,13 +168,14 @@
     if (app.state.mode !== "playing" || app.state.boostCooldown > 0) return;
 
     app.state.boostCooldown = BOOST_COOLDOWN;
-    app.state.boostTimer = 0.85;
+    app.state.boostTimer = 0.9;
     if (jessica.dashTimer <= 0) {
       app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - 28);
     }
     playTone("boost");
     spawnParticles(player.x + 4, player.y - 22, "#f97316", 12, 130);
     spawnHeartSparks(player.x + 20, player.y - 36, 3);
+    recordMission("boost", 1);
 
     const line = nextFrom(app.DIALOGS && app.DIALOGS.joseStreak, joseLineIndex);
     joseLineIndex = line.next;
@@ -179,9 +204,15 @@
   }
 
   function bindEvents() {
-    if (giftEventsBound) return;
-    giftEventsBound = true;
+    if (eventsBound) return;
+    eventsBound = true;
     window.addEventListener("jose:gift", handleGiftEvent);
+    window.addEventListener("jose:walletchange", (e) => {
+      if (e && e.detail && typeof e.detail.wallet === "number") {
+        app.state.wallet = e.detail.wallet;
+        syncWalletHud();
+      }
+    });
   }
 
   function startGame() {
@@ -200,12 +231,22 @@
     app.state.shakeTimer = 0;
     app.state.overlayDelay = 0;
     app.state.coinStreak = 0;
+    app.state.comboCount = 0;
+    app.state.comboMultiplier = 1;
+    app.state.maxCombo = 1;
+    app.state.comboTimer = 0;
+    app.state.invincibleTimer = 0;
+    app.state.powerupTimer = 6.5;
+    app.state.powerups.shield = 0;
+    app.state.powerups.magnet = 0;
+    app.state.powerups.doubleJump = 0;
     app.state.dialogCooldown = 3.2;
     app.state.giftParticleTimer = 0.4;
     app.state.spawnTimer = 0.95;
 
     obstacles.length = 0;
     coins.length = 0;
+    powerupItems.length = 0;
     particles.length = 0;
     heartSparks.length = 0;
     popups.length = 0;
@@ -214,6 +255,7 @@
     player.y = GROUND_Y;
     player.vy = 0;
     player.onGround = true;
+    player.airJumpsLeft = 0;
     player.coyoteTimer = 0;
     player.scaleX = 1;
     player.scaleY = 1;
@@ -229,6 +271,7 @@
     jessica.dashTimer = 0;
     jessica.inCar = false;
 
+    thoughtBubble.partA = getNames().sheShort;
     superman.active = false;
     gameoverCar.active = false;
     gameoverCar.phase = "idle";
@@ -239,6 +282,9 @@
     joseDialog.timer = 0;
     stageBanner.timer = 0;
 
+    if (app.missions) app.missions.resetForRun();
+    if (challengeBtn) challengeBtn.hidden = true;
+
     syncHudCounters(0);
     syncBoostBtn();
     overlay.classList.add("hidden");
@@ -246,15 +292,19 @@
   }
 
   function endGame() {
+    const { he, sheShort } = getNames();
     app.state.mode = "gameover";
     app.state.gameOverLock = 0.7;
     app.state.shakeTimer = 0.34;
     app.state.overlayDelay = 2.05;
     app.state.boostTimer = 0;
+    app.state.comboTimer = 0;
     playTone("hit");
     spawnParticles(player.x + player.w / 2, player.y - player.h / 2, "#f43f5e", 18, 230);
 
     const total = Math.floor(app.state.score) + app.state.bonusScore;
+    app.state.lastRunScore = total;
+
     let isNewRecord = false;
     if (total > app.state.bestScore) {
       app.state.bestScore = total;
@@ -264,7 +314,7 @@
       window.dispatchEvent(new CustomEvent("jose:newrecord", { detail: { score: app.state.bestScore } }));
     }
 
-    // Arranca la escena cinemática: llega el tipo en carro, Jessika se monta y se va diciendo "¡PERDISTE!"
+    // Escena cinemática: llega otro en carro, ella se monta y se va diciendo "¡PERDISTE!"
     jessica.inCar = false;
     gameoverCar.active = true;
     gameoverCar.phase = "arriving";
@@ -278,13 +328,14 @@
 
     thoughtBubble.timer = 0;
     joseDialog.timer = 0;
-    showJessicaLine("¡Llegó mi aventón, Capitán! 🚗", 1.3, "#e11d48");
+    showJessicaLine("¡Llegó mi aventón! 🚗", 1.3, "#e11d48");
 
     overlayTitle.textContent = isNewRecord
-      ? "¡Nuevo récord! ♥"
-      : "¡PERDISTE! Se fue en carro 🚗";
-    overlayDesc.textContent = `Nivel ${app.state.level} · ${total} pts · ${app.state.wallet} ♥ para detalles`;
+      ? `¡Nuevo récord, ${he}! ♥`
+      : `¡PERDISTE! ${sheShort} se fue en carro 🚗`;
+    overlayDesc.textContent = `Nv. ${app.state.level} · ${total} pts · Combo máx x${app.state.maxCombo} · ${app.state.wallet} ♥`;
     startBtn.textContent = "Volver a correr 🔥";
+    if (challengeBtn) challengeBtn.hidden = false;
     syncBoostBtn();
   }
 
@@ -293,12 +344,23 @@
       player.vy = JUMP_VELOCITY;
       player.onGround = false;
       player.coyoteTimer = 0;
+      player.airJumpsLeft = app.state.powerups.doubleJump > 0 ? 1 : 0;
       player.scaleX = 0.8;
       player.scaleY = 1.24;
       app.state.jumpBuffer = 0;
       playTone("jump");
       const dustColor = app.state.activeGift === "coffee" ? "#fde68a" : "#fbcfe8";
       spawnParticles(player.x + player.w * 0.45, GROUND_Y, dustColor, 7, 90);
+    } else if (player.airJumpsLeft > 0 && app.state.powerups.doubleJump > 0) {
+      // Doble salto en el aire con alas doradas!
+      player.vy = DOUBLE_JUMP_VELOCITY;
+      player.airJumpsLeft -= 1;
+      player.scaleX = 0.78;
+      player.scaleY = 1.25;
+      app.state.jumpBuffer = 0;
+      playTone("doubleJump");
+      spawnParticles(player.x + player.w * 0.5, player.y - 6, "#fde047", 10, 110);
+      popups.push({ x: player.x + player.w / 2, y: player.y - 36, text: "🪽 x2!", life: 0.55 });
     } else {
       app.state.jumpBuffer = 0.12;
     }
@@ -343,7 +405,7 @@
           gameoverCar.hornPlayed = true;
           playTone("carHorn");
         }
-        showJessicaLine("¡PERDISTE! Bye, Capitán 💋", 2.4, "#e11d48");
+        showJessicaLine("¡PERDISTE! Bye 💋", 2.4, "#e11d48");
       }
     } else if (gameoverCar.phase === "boarding") {
       gameoverCar.boardProgress = Math.min(1, gameoverCar.boardProgress + dt * 2.1);
@@ -379,23 +441,15 @@
   function update(dt) {
     app.state.time += dt;
 
-    if (app.state.gameOverLock > 0) {
-      app.state.gameOverLock = Math.max(0, app.state.gameOverLock - dt);
-    }
-    if (app.state.shakeTimer > 0) {
-      app.state.shakeTimer = Math.max(0, app.state.shakeTimer - dt);
-    }
-    if (stageBanner.timer > 0) {
-      stageBanner.timer = Math.max(0, stageBanner.timer - dt);
-    }
+    if (app.state.gameOverLock > 0) app.state.gameOverLock = Math.max(0, app.state.gameOverLock - dt);
+    if (app.state.shakeTimer > 0) app.state.shakeTimer = Math.max(0, app.state.shakeTimer - dt);
+    if (stageBanner.timer > 0) stageBanner.timer = Math.max(0, stageBanner.timer - dt);
 
-    // Nubes
     for (const c of clouds) {
       c.x -= (app.state.mode === "playing" ? c.v + app.state.speed * 0.04 : c.v) * dt;
       if (c.x < -100) c.x = W + 80;
     }
 
-    // Aves decorativas volando en el cielo
     for (const b of skyBirds) {
       b.phase += b.flapSpeed * dt;
       b.x -= (app.state.mode === "playing" ? b.v + app.state.speed * 0.08 : b.v) * dt;
@@ -407,29 +461,18 @@
       }
     }
 
-    // Superman cruzando el cielo
     if (superman.active) {
       superman.x += superman.vx * dt;
       superman.capePhase += dt * 18;
-      if (Math.random() < 0.3) {
-        spawnParticles(superman.x - 36, superman.y, "#fde047", 1, 40);
-      }
-      if (superman.x > W + 140) {
-        superman.active = false;
-      }
+      if (Math.random() < 0.3) spawnParticles(superman.x - 36, superman.y, "#fde047", 1, 40);
+      if (superman.x > W + 140) superman.active = false;
     }
 
-    // Parpadeo de José y Jessika V
     player.blinkTimer -= dt;
-    if (player.blinkTimer < -0.12) {
-      player.blinkTimer = 2.2 + Math.random() * 2.5;
-    }
+    if (player.blinkTimer < -0.12) player.blinkTimer = 2.2 + Math.random() * 2.5;
     jessica.blinkTimer -= dt;
-    if (jessica.blinkTimer < -0.12) {
-      jessica.blinkTimer = 2.0 + Math.random() * 2.6;
-    }
+    if (jessica.blinkTimer < -0.12) jessica.blinkTimer = 2.0 + Math.random() * 2.6;
 
-    // Suavizado squash & stretch
     player.scaleX += (1 - player.scaleX) * Math.min(1, dt * 14);
     player.scaleY += (1 - player.scaleY) * Math.min(1, dt * 14);
     jessica.scaleX += (1 - jessica.scaleX) * Math.min(1, dt * 14);
@@ -439,7 +482,6 @@
     if (jessicaDialog.timer > 0) jessicaDialog.timer = Math.max(0, jessicaDialog.timer - dt);
     if (joseDialog.timer > 0) joseDialog.timer = Math.max(0, joseDialog.timer - dt);
 
-    // Corazoncitos flotantes
     for (let i = heartSparks.length - 1; i >= 0; i--) {
       const h = heartSparks[i];
       h.x += h.vx * dt;
@@ -449,7 +491,6 @@
       if (h.life <= 0) heartSparks.splice(i, 1);
     }
 
-    // Partículas y textos flotantes
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.vy += 650 * dt;
@@ -478,7 +519,6 @@
     }
 
     if (app.state.mode !== "playing") {
-      // Aterrizaje suave de Jessika antes de subir al carro
       if (!jessica.onGround && gameoverCar.phase === "arriving") {
         jessica.vy += GRAVITY * dt;
         jessica.y += jessica.vy * dt;
@@ -491,7 +531,6 @@
         }
       }
       jessica.vx = 0;
-
       updateGameoverCutscene(dt);
 
       if (app.state.overlayDelay > 0) {
@@ -503,7 +542,27 @@
       return;
     }
 
-    // Progresion de partida, niveles y cambio automatico de escenario
+    // Misiones, temporizadores de combos y power-ups
+    if (app.missions) app.missions.update(dt);
+
+    if (app.state.invincibleTimer > 0) {
+      app.state.invincibleTimer = Math.max(0, app.state.invincibleTimer - dt);
+    }
+
+    if (app.state.comboTimer > 0) {
+      app.state.comboTimer -= dt;
+      if (app.state.comboTimer <= 0) {
+        app.state.comboTimer = 0;
+        app.state.comboCount = 0;
+        app.state.comboMultiplier = 1;
+      }
+    }
+
+    if (app.state.powerups.shield > 0) app.state.powerups.shield = Math.max(0, app.state.powerups.shield - dt);
+    if (app.state.powerups.magnet > 0) app.state.powerups.magnet = Math.max(0, app.state.powerups.magnet - dt);
+    if (app.state.powerups.doubleJump > 0) app.state.powerups.doubleJump = Math.max(0, app.state.powerups.doubleJump - dt);
+
+    // Progresión de partida y cambio automático de escenario
     app.state.runTime += dt;
     app.state.levelTimer -= dt;
     if (app.state.levelTimer <= 0) {
@@ -516,12 +575,9 @@
     }
     if (app.state.boostTimer > 0) {
       app.state.boostTimer = Math.max(0, app.state.boostTimer - dt);
-      if (Math.random() < 0.5) {
-        spawnParticles(player.x + 4, player.y - 18, "#f97316", 1, 70);
-      }
+      if (Math.random() < 0.5) spawnParticles(player.x + 4, player.y - 18, "#f97316", 1, 70);
     }
 
-    // Superman adicional periodico en niveles altos
     if (app.state.level >= 2 && !superman.active) {
       app.state.supermanCooldown -= dt;
       if (app.state.supermanCooldown <= 0) {
@@ -540,16 +596,17 @@
     app.state.hillOffsetFar = (app.state.hillOffsetFar + activeSpeed * 0.2 * dt) % 320;
     app.state.hillOffsetNear = (app.state.hillOffsetNear + activeSpeed * 0.32 * dt) % 260;
 
-    // Control horizontal sutil con rueda tactil o flechas izquierda/derecha
+    // Movimiento horizontal sutil
     const targetPlayerX = Math.max(
       PLAYER_MIN_X,
       Math.min(PLAYER_MAX_X, PLAYER_BASE_X + app.state.wheelX * 42)
     );
     player.x += (targetPlayerX - player.x) * Math.min(1, dt * 8);
 
-    // Fisica vertical de José
+    // Física vertical de José
     if (player.onGround) {
       player.coyoteTimer = 0.08;
+      player.airJumpsLeft = app.state.powerups.doubleJump > 0 ? 1 : 0;
       player.runPhase += dt * (activeSpeed / 28);
     } else {
       player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
@@ -568,6 +625,7 @@
       player.y = GROUND_Y;
       player.vy = 0;
       player.onGround = true;
+      player.airJumpsLeft = app.state.powerups.doubleJump > 0 ? 1 : 0;
       if (wasInAir) {
         player.scaleX = 1.2;
         player.scaleY = 0.82;
@@ -575,7 +633,7 @@
       }
     }
 
-    // Generacion de obstaculos (incluye dinosaurio 1 sola vez por partida)
+    // Generación de obstáculos
     app.state.spawnTimer -= dt;
     if (app.state.spawnTimer <= 0) {
       const created = spawnObstacle();
@@ -589,7 +647,14 @@
       app.state.spawnTimer = minGap + extraBreath + Math.random() * 0.62;
     }
 
-    // Dinamica romantica de persecucion
+    // Generación de power-ups (Escudo, Imán, Doble Salto)
+    app.state.powerupTimer -= dt;
+    if (app.state.powerupTimer <= 0) {
+      spawnPowerup();
+      app.state.powerupTimer = POWERUP_INTERVAL_MIN + Math.random() * (POWERUP_INTERVAL_MAX - POWERUP_INTERVAL_MIN);
+    }
+
+    // Persecución romántica
     if (jessica.dashTimer > 0) {
       jessica.dashTimer = Math.max(0, jessica.dashTimer - dt);
     } else {
@@ -602,7 +667,6 @@
     jessica.vx = Math.max(-220, Math.min(275, desiredVx));
     jessica.x += jessica.vx * dt;
 
-    // Estela de corazones y bonificaciones por detalle
     app.state.loveTrailTimer -= dt;
     if (app.state.loveTrailTimer <= 0) {
       app.state.loveTrailTimer = jessica.dashTimer > 0 ? 0.14 : 0.72;
@@ -617,7 +681,6 @@
       }
     }
 
-    // Dialogos periodicos de Jessika V
     app.state.dialogCooldown -= dt;
     if (app.state.dialogCooldown <= 0 && jessicaDialog.timer <= 0 && thoughtBubble.timer <= 0) {
       const picked = nextFrom(app.DIALOGS && app.DIALOGS.jessika, jessicaLineIndex);
@@ -626,8 +689,8 @@
       app.state.dialogCooldown = 5.4 + Math.random() * 2.8;
     }
 
-    // Pensamiento "Jessika la Inalcanzable" cuando José casi la alcanza
     if (jessica.x - player.x <= CHASE_TRIGGER && jessica.dashTimer <= 0) {
+      thoughtBubble.partA = getNames().sheShort;
       thoughtBubble.timer = thoughtBubble.maxTime;
       joseDialog.timer = 0;
       jessica.dashTimer = 0.9;
@@ -642,7 +705,7 @@
       app.state.dialogCooldown = 5.0;
     }
 
-    // IA de salto automatico para Jessika V (esquiva cajas, cactus, puas, aves, zombis, piedras, fuego y dinosaurio)
+    // IA de salto automático para Jessika V
     if (jessica.onGround) {
       jessica.runPhase += dt * (activeSpeed / (jessica.dashTimer > 0 ? 22 : 28));
       for (const o of obstacles) {
@@ -682,7 +745,7 @@
     const pw = player.w - 14;
     const ph = player.h - 8;
 
-    // Obstaculos y colisiones
+    // Obstáculos y colisiones (con salvada épica del Escudo!)
     for (let i = obstacles.length - 1; i >= 0; i--) {
       const o = obstacles[i];
       const obsSpeed = activeSpeed + (o.extraSpeed || 0);
@@ -698,20 +761,14 @@
           o.walkPhase += dt * 8.5;
         } else if (o.type === "boulder") {
           o.rot -= (obsSpeed * dt) / (o.w / 2);
-          if (Math.random() < 0.28) {
-            spawnParticles(o.x + o.w * 0.5, GROUND_Y, "#94a3b8", 1, 45);
-          }
+          if (Math.random() < 0.28) spawnParticles(o.x + o.w * 0.5, GROUND_Y, "#94a3b8", 1, 45);
         } else if (o.type === "fire") {
           o.flamePhase += dt * 10;
-          if (Math.random() < 0.25) {
-            spawnParticles(o.x + o.w * 0.5, GROUND_Y - 26, "#fde047", 1, 90);
-          }
+          if (Math.random() < 0.25) spawnParticles(o.x + o.w * 0.5, GROUND_Y - 26, "#fde047", 1, 90);
         } else if (o.type === "dino") {
           o.walkPhase += dt * 11;
           o.jawPhase += dt * 9;
-          if (Math.random() < 0.35) {
-            spawnParticles(o.x + o.w * 0.6, GROUND_Y, "#cbd5e1", 1, 55);
-          }
+          if (Math.random() < 0.35) spawnParticles(o.x + o.w * 0.6, GROUND_Y, "#cbd5e1", 1, 55);
         }
         oy = GROUND_Y - o.h + 6;
       }
@@ -721,13 +778,27 @@
       const ow = o.w - insetX * 2;
       const oh = o.h - 8;
 
-      if (px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy) {
+      if (app.state.invincibleTimer <= 0 && px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy) {
+        if (app.state.powerups.shield > 0) {
+          // El Escudo te salva del golpe y destruye el obstáculo!
+          app.state.powerups.shield = 0;
+          app.state.invincibleTimer = 0.95;
+          app.state.shakeTimer = 0.28;
+          playTone("shieldBreak");
+          spawnParticles(o.x + o.w / 2, GROUND_Y - o.h / 2, "#38bdf8", 18, 210);
+          popups.push({ x: player.x + player.w / 2, y: player.y - 54, text: "🛡️ ¡SALVADO!", life: 0.9 });
+          obstacles.splice(i, 1);
+          continue;
+        }
         endGame();
         return;
       }
 
       if (!o.clearedByPlayer && o.x + o.w < player.x) {
         o.clearedByPlayer = true;
+        recordMission("obstacle", 1);
+        if (o.type === "zombie" || o.type === "boulder") recordMission("hardObstacle", 1);
+        if (o.type === "dino") recordMission("dino", 1);
         if (jessica.dashTimer <= 0) {
           app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - 12);
         }
@@ -736,36 +807,90 @@
       if (o.x + o.w < -64) obstacles.splice(i, 1);
     }
 
-    // Monedas de amor
+    // Power-ups coleccionables
+    const pCenterX = player.x + player.w / 2;
+    const pCenterY = player.y - player.h / 2;
+
+    for (let i = powerupItems.length - 1; i >= 0; i--) {
+      const item = powerupItems[i];
+      item.x -= activeSpeed * 0.92 * dt;
+      item.phase += dt * 5;
+
+      const dist = Math.hypot(pCenterX - item.x, pCenterY - item.y);
+      if (!item.collected && dist < item.r + 24) {
+        item.collected = true;
+        playTone("powerup");
+        spawnParticles(item.x, item.y, item.color, 14, 170);
+        popups.push({ x: item.x, y: item.y - 12, text: `${item.icon} ${item.label}!`, life: 0.95 });
+
+        if (item.type === "shield") {
+          app.state.powerups.shield = SHIELD_DURATION;
+        } else if (item.type === "magnet") {
+          app.state.powerups.magnet = MAGNET_DURATION;
+        } else if (item.type === "doubleJump") {
+          app.state.powerups.doubleJump = DOUBLE_JUMP_DURATION;
+          player.airJumpsLeft = 1;
+        }
+        recordMission("powerup", 1);
+      }
+
+      if (item.collected || item.x < -40) powerupItems.splice(i, 1);
+    }
+
+    // Monedas de amor (con atracción de Imán + multiplicador Combo x2–x5!)
+    const magnetOn = app.state.powerups.magnet > 0;
     for (let i = coins.length - 1; i >= 0; i--) {
       const c = coins[i];
       c.x -= activeSpeed * dt;
       c.phase += dt * 6;
 
       if (!c.collected) {
-        const cx = player.x + player.w / 2;
-        const cy = player.y - player.h / 2;
-        const dist = Math.hypot(cx - c.x, cy - c.y);
-        if (dist < c.r + 22) {
+        const dx = pCenterX - c.x;
+        const dy = pCenterY - c.y;
+        const dist = Math.hypot(dx, dy);
+
+        if (magnetOn && dist < 265 && dist > 1) {
+          const pull = 560 * dt;
+          c.x += (dx / dist) * pull;
+          c.y += (dy / dist) * pull;
+        }
+
+        if (dist < c.r + 24) {
           c.collected = true;
-          app.state.bonusScore += COIN_REWARD;
           app.state.coinStreak += 1;
-          app.state.wallet = app.storage.addWallet(COIN_REWARD);
+          app.state.comboCount += 1;
+          app.state.comboTimer = COMBO_WINDOW;
+          const mult = calcComboMultiplier(app.state.comboCount);
+          app.state.comboMultiplier = mult;
+          if (mult > app.state.maxCombo) app.state.maxCombo = mult;
+
+          const scoreGain = COIN_REWARD * mult;
+          const walletGain = Math.round(COIN_REWARD * (1 + (mult - 1) * 0.25));
+          app.state.bonusScore += scoreGain;
+          app.state.wallet = app.storage.addWallet(walletGain);
           syncHudCounters(Math.floor(app.state.score) + app.state.bonusScore);
           syncWalletHud();
           window.dispatchEvent(new CustomEvent("jose:walletchange", { detail: { wallet: app.state.wallet } }));
+
+          recordMission("coin", 1);
+          recordMission("combo", mult);
 
           if (jessica.dashTimer <= 0) {
             app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - 38);
           }
 
-          playTone("coin");
-          spawnParticles(c.x, c.y, "#fbbf24", 8, 145);
+          playTone("coin", mult);
+          spawnParticles(c.x, c.y, mult >= 4 ? "#f43f5e" : "#fbbf24", 8 + mult, 145);
           if (app.state.activeGift === "chocolates" || app.state.activeGift === "kids") {
-            spawnParticles(c.x, c.y, "#f472b6", 7, 165);
+            spawnParticles(c.x, c.y, "#f472b6", 6, 165);
           }
-          spawnHeartSparks(c.x, c.y, 2);
-          popups.push({ x: c.x, y: c.y - 10, text: `+${COIN_REWARD} ♥`, life: 0.78 });
+          spawnHeartSparks(c.x, c.y, mult >= 3 ? 3 : 2);
+          popups.push({
+            x: c.x,
+            y: c.y - 10,
+            text: mult > 1 ? `+${scoreGain} x${mult} ♥` : `+${scoreGain} ♥`,
+            life: 0.82
+          });
 
           if (app.state.coinStreak % STREAK_DIALOG_STEP === 0 && thoughtBubble.timer <= 0) {
             const line = nextFrom(app.DIALOGS && app.DIALOGS.joseStreak, joseLineIndex);
@@ -790,6 +915,7 @@
     drawSuperman();
     drawGround();
     for (const c of coins) drawCoin(c);
+    for (const item of powerupItems) drawPowerupItem(item);
     for (const o of obstacles) drawObstacle(o);
     drawJessica();
     drawGameoverCar();
@@ -797,6 +923,7 @@
     drawEffects();
     drawDialogs();
     drawThoughtBubble();
+    drawArcadeHud();
     drawStageBanner();
 
     ctx.restore();

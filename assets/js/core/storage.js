@@ -98,6 +98,17 @@
     return null;
   }
 
+  function getMissionsDone() {
+    const raw = Number(safeGet(STORAGE.missionsDone) || 0);
+    return Number.isFinite(raw) && raw > 0 ? Math.floor(raw) : 0;
+  }
+
+  function addMissionsDone(delta = 1) {
+    const next = getMissionsDone() + Math.max(0, Math.floor(delta));
+    safeSet(STORAGE.missionsDone, String(next));
+    return next;
+  }
+
   app.storage = {
     getTheme,
     setTheme,
@@ -109,6 +120,8 @@
     getUnlockedGifts,
     unlockGift,
     getActiveGift,
-    setActiveGift
+    setActiveGift,
+    getMissionsDone,
+    addMissionsDone
   };
 })();

@@ -1,9 +1,16 @@
-/* José y Jessika V - Entidades: particulas, corazones y obstaculos epicos */
+/* José y Jessika V - Entidades: particulas, corazones, power-ups y obstaculos epicos */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
   const { W, GROUND_Y, DINO_TRIGGER_TIME } = app.CONFIG;
-  const { particles, heartSparks, obstacles, coins } = app.world;
+  const { particles, heartSparks, obstacles, coins, powerupItems } = app.world;
+
+  const POWERUP_META = Object.freeze({
+    shield: Object.freeze({ type: "shield", icon: "🛡️", label: "ESCUDO", color: "#38bdf8", glow: "rgba(56, 189, 248, 0.35)" }),
+    magnet: Object.freeze({ type: "magnet", icon: "🧲", label: "IMÁN", color: "#f43f5e", glow: "rgba(244, 63, 94, 0.35)" }),
+    doubleJump: Object.freeze({ type: "doubleJump", icon: "🪽", label: "DOBLE SALTO", color: "#fde047", glow: "rgba(253, 224, 71, 0.35)" })
+  });
+  const POWERUP_KEYS = Object.freeze(Object.keys(POWERUP_META));
 
   function spawnParticles(x, y, color, count, spreadY = 140) {
     for (let i = 0; i < count; i++) {
@@ -33,6 +40,24 @@
         color: i % 2 === 0 ? "#f43f5e" : "#f472b6"
       });
     }
+  }
+
+  function spawnPowerup() {
+    const key = POWERUP_KEYS[Math.floor(Math.random() * POWERUP_KEYS.length)];
+    const meta = POWERUP_META[key];
+    const y = GROUND_Y - (Math.random() < 0.5 ? 74 : 112);
+    powerupItems.push({
+      type: meta.type,
+      icon: meta.icon,
+      label: meta.label,
+      color: meta.color,
+      glow: meta.glow,
+      x: W + 48,
+      y,
+      r: 17,
+      phase: Math.random() * Math.PI * 2,
+      collected: false
+    });
   }
 
   function spawnObstacle() {
@@ -73,7 +98,6 @@
         flapPhase: Math.random() * Math.PI * 2
       };
     } else if (roll < 0.74) {
-      // Zombi caminando con brazos extendidos
       obs = {
         type: "zombie",
         x: W + 40,
@@ -83,7 +107,6 @@
         walkPhase: Math.random() * Math.PI * 2
       };
     } else if (roll < 0.88) {
-      // Piedra grande rodando
       obs = {
         type: "boulder",
         x: W + 44,
@@ -93,7 +116,6 @@
         rot: 0
       };
     } else {
-      // Fuego vivo con llamas y brasas
       obs = {
         type: "fire",
         x: W + 40,
@@ -105,24 +127,32 @@
 
     obstacles.push(obs);
 
-    if (Math.random() < 0.74) {
-      const overObstacle = Math.random() < 0.6;
+    // Monedas (a veces en arcos de 2-3 para alimentar combos x2-x5!)
+    if (Math.random() < 0.8) {
+      const overObstacle = Math.random() < 0.62;
       const topOffset = obs.type === "bird" ? obs.altitude + obs.h : obs.h;
       const leadAdjust = obs.extraSpeed ? Math.round(obs.extraSpeed * 1.1) : 0;
-      const coinX = overObstacle
+      const baseCoinX = overObstacle
         ? obs.x + obs.w / 2 - leadAdjust
-        : obs.x + obs.w + 115;
-      coins.push({
-        x: coinX,
-        y: overObstacle ? Math.max(150, GROUND_Y - topOffset - 48) : GROUND_Y - 34,
-        r: 12.5,
-        phase: Math.random() * Math.PI * 2,
-        collected: false
-      });
+        : obs.x + obs.w + 108;
+      const baseCoinY = overObstacle ? Math.max(152, GROUND_Y - topOffset - 48) : GROUND_Y - 34;
+      const pack = Math.random() < 0.34 ? 3 : 1;
+
+      for (let k = 0; k < pack; k++) {
+        const offsetX = pack === 3 ? (k - 1) * 32 : 0;
+        const arcY = pack === 3 && k === 1 ? -14 : 0;
+        coins.push({
+          x: baseCoinX + offsetX,
+          y: Math.max(138, baseCoinY + arcY),
+          r: 12.5,
+          phase: Math.random() * Math.PI * 2 + k * 0.6,
+          collected: false
+        });
+      }
     }
 
     return obs;
   }
 
-  app.entities = { spawnParticles, spawnHeartSparks, spawnObstacle };
+  app.entities = { POWERUP_META, spawnParticles, spawnHeartSparks, spawnPowerup, spawnObstacle };
 })();

@@ -204,9 +204,24 @@
         margin-bottom: 10px;
       }
 
-      .btn-primary {
-        padding: 8px 18px;
-        font-size: 0.84rem;
+      .btn-primary,
+      .btn-wa {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+      }
+
+      .customizer-card {
+        padding: 18px 14px;
+      }
+
+      .customizer-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .customizer-actions .btn {
+        flex: 1 1 140px;
+        padding: 11px 14px;
+        font-size: 0.86rem;
       }
 
       .play-badge {
@@ -260,6 +275,7 @@
       .play-glow,
       .play-hint,
       #jugar .section-head,
+      #personalizar,
       #detalles,
       #historia,
       #escenarios,
