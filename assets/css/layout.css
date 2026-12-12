@@ -105,9 +105,10 @@
     .site-nav {
       position: fixed;
       top: 14px;
-      left: 50%;
-      transform: translateX(-50%);
-      width: min(1180px, calc(100% - 28px));
+      left: 0;
+      right: 0;
+      margin: 0 auto;
+      width: min(1180px, calc(100% - 24px));
       z-index: 100;
       display: flex;
       align-items: center;
@@ -400,7 +401,7 @@
       height: 28px;
       font-size: 0.8rem;
       bottom: 42px;
-      left: -14px;
+      left: 4px;
       animation-delay: -2s;
     }
 
@@ -409,7 +410,7 @@
       height: 24px;
       font-size: 0.7rem;
       top: 42%;
-      right: -12px;
+      right: 4px;
       background: linear-gradient(135deg, var(--gold), var(--rose));
       animation-delay: -1.1s;
     }

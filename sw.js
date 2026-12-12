@@ -1,5 +1,5 @@
 /* José y Jessika V - Service Worker PWA (cache offline y actualizaciones limpias) */
-const CACHE_NAME = "jose-jessika-v-pwa-v2";
+const CACHE_NAME = "jose-jessika-v-pwa-v3";
 const PRECACHE_ASSETS = [
   "./",
   "./index.html",
