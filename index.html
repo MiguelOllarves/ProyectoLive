@@ -2,11 +2,17 @@
 <html lang="es" class="js">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>José y Jessika V — Una historia de amor sin fin</title>
-  <meta name="description" content="José y Jessika V: la historia de amor interactiva entre el Capitán José y la Primera Teniente Jessika V. Doce escenarios románticos, diálogos en vivo, bandeja de detalles y persecución infinita." />
+  <meta name="description" content="José y Jessika V: app PWA y videojuego arcade romántico creado por MAOM IA. 12 escenarios, zombis, piedras rodando, fuego, dinosaurio, Superman, diálogos en vivo y bandeja de detalles." />
   <meta name="theme-color" content="#0d0618" />
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23160a26'/%3E%3Cpath d='M32 52S12 39.2 12 24.4C12 17.5 17.4 12 24 12c4 0 7.5 2 8 5.2C32.5 14 36 12 40 12c6.6 0 12 5.5 12 12.4C52 39.2 32 52 32 52z' fill='%23f43f5e'/%3E%3C/svg%3E" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="José y Jessika V" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="assets/icons/icon-192.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@600;700&family=Outfit:wght@400;600;700;800;900&family=Pacifico&display=swap" rel="stylesheet" />
@@ -18,6 +24,22 @@
   <link rel="stylesheet" href="assets/css/responsive.css" />
 </head>
 <body>
+  <!-- Intro animada PWA / Móvil -->
+  <div class="splash-intro" id="splashIntro" role="dialog" aria-modal="true" aria-label="Bienvenida a José y Jessika V">
+    <div class="splash-card">
+      <div class="splash-crest" aria-hidden="true">♥</div>
+      <span class="splash-eyebrow">Una historia de amor sin fin</span>
+      <h2 class="splash-title">José y <span>Jessika V</span></h2>
+      <p class="splash-credit">✨ Creado por <strong>MAOM IA</strong> ✨</p>
+      <p class="splash-sub">Gira tu teléfono en horizontal para pantalla completa arcade con rueda y botón de salto.</p>
+      <div class="splash-bar" aria-hidden="true"><span></span></div>
+      <div class="splash-actions">
+        <button class="btn btn-main" id="splashEnterBtn" type="button">Entrar a jugar ♥</button>
+        <button class="btn btn-ghost" type="button" data-install-pwa>📲 Instalar App</button>
+      </div>
+    </div>
+  </div>
+
   <div class="bg-fx" aria-hidden="true">
     <span class="orb orb-1"></span>
     <span class="orb orb-2"></span>
@@ -65,6 +87,7 @@
         <div class="hero-actions">
           <a class="btn btn-main" href="#jugar">Jugar la historia ♥</a>
           <a class="btn btn-ghost" href="#detalles">Bandeja de detalles 🎁</a>
+          <button class="btn btn-ghost" type="button" data-install-pwa>📲 Instalar App</button>
         </div>
         <div class="hero-proof">
           <span class="hearts-rating" aria-hidden="true">♥♥♥♥♥</span>
@@ -73,10 +96,10 @@
           <span><strong>5 detalles</strong> con reacciones secretas</span>
         </div>
         <div class="platforms" aria-label="Modos compatibles">
-          <span class="platform">Teclado</span>
-          <span class="platform">Táctil</span>
-          <span class="platform">Gamepad</span>
-          <span class="platform">12 escenarios románticos</span>
+          <span class="platform">PWA Instalable</span>
+          <span class="platform">Móvil Horizontal</span>
+          <span class="platform">Teclado &amp; Gamepad</span>
+          <span class="platform">12 escenarios dinámicos</span>
         </div>
       </div>
 
@@ -248,11 +271,12 @@
         <div class="play-glow" aria-hidden="true"></div>
         <div class="play-badge">♥ Juega ahora · Diálogos y detalles en vivo</div>
 
-        <div class="game-shell">
+        <div class="game-shell" id="gameShell">
           <header class="hud">
             <div class="brand">
               <span class="brand-heart" aria-hidden="true">♥</span>
               <h1>José y Jessika V</h1>
+              <span class="level-badge" id="levelEl">Nv. 1</span>
             </div>
             <div class="stats">
               <label class="theme-select-wrap">
@@ -271,6 +295,12 @@
                 <span class="stat-label">Corazones</span>
                 <span class="stat-value wallet" id="walletEl">0</span>
               </div>
+              <button class="icon-btn" id="touchToggleBtn" type="button" title="Mostrar u ocultar controles táctiles (rueda y salto)" aria-label="Mostrar controles táctiles">
+                🕹️
+              </button>
+              <button class="icon-btn" id="fullscreenBtn" type="button" title="Modo pantalla completa horizontal" aria-label="Pantalla completa">
+                ⛶
+              </button>
               <button class="icon-btn" id="soundBtn" type="button" title="Activar o silenciar sonido" aria-label="Alternar sonido">
                 🔊
               </button>
@@ -280,17 +310,55 @@
           <section class="stage" id="stage" aria-label="Área del videojuego José y Jessika V">
             <canvas id="gameCanvas" width="800" height="360"></canvas>
 
+            <!-- HUD compacto visible en pantalla completa / móvil horizontal -->
+            <div class="fs-hud" aria-label="Marcador en pantalla completa">
+              <div class="fs-pills">
+                <span class="fs-pill fs-brand">♥ José y Jessika V</span>
+                <span class="fs-pill" id="fsLevelEl">Nv. 1</span>
+                <span class="fs-pill">Pts <strong id="fsScoreEl">0</strong></span>
+                <span class="fs-pill fs-wallet" id="fsWalletEl">0 ♥</span>
+              </div>
+              <div class="fs-actions">
+                <button class="fs-icon-btn" id="fsSoundBtn" type="button" aria-label="Alternar sonido">🔊</button>
+                <button class="fs-icon-btn" id="fsExitBtn" type="button" aria-label="Salir de pantalla completa">✕</button>
+              </div>
+            </div>
+
             <div class="overlay" id="overlay">
               <div class="card">
                 <h2 id="overlayTitle">José y Jessika V ♥</h2>
-                <p id="overlayDesc">Ayuda al Capitán José a perseguir a Jessika V esquivando obstáculos y atrapando monedas (+50 ♥) para enviarle detalles. Mantén pulsado para saltar más alto.</p>
-                <button class="btn-primary" id="startBtn" type="button">Empezar historia</button>
+                <p id="overlayDesc">Esquiva cajas, zombis, piedras rodando, fuego y hasta un dinosaurio. Si te atrapan… ¡llega otro en carro y se la lleva! Mantén pulsado para saltar más alto.</p>
+                <button class="btn-primary" id="startBtn" type="button">Empezar historia 🔥</button>
               </div>
             </div>
           </section>
 
+          <!-- Controles táctiles arcade: rueda virtual + botón impulso + botón salto -->
+          <div class="touch-controls" id="touchControls" aria-label="Controles táctiles en pantalla">
+            <div class="touch-left">
+              <div class="virtual-wheel" id="touchWheel" role="slider" aria-label="Rueda direccional: mover izquierda, derecha o arriba para saltar" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+                <span class="wheel-dir dir-up" aria-hidden="true">▲</span>
+                <span class="wheel-dir dir-left" aria-hidden="true">◀</span>
+                <span class="wheel-dir dir-right" aria-hidden="true">▶</span>
+                <span class="wheel-knob" id="touchWheelKnob" aria-hidden="true"></span>
+              </div>
+              <span class="touch-hint">Rueda</span>
+            </div>
+
+            <div class="touch-right">
+              <button class="touch-boost-btn" id="touchBoostBtn" type="button" aria-label="Impulso de fuego">
+                <span>🔥</span>
+                <small>Fuego</small>
+              </button>
+              <button class="touch-jump-btn" id="touchJumpBtn" type="button" aria-label="Saltar">
+                <span>⬆</span>
+                <small>Saltar</small>
+              </button>
+            </div>
+          </div>
+
           <footer class="controls">
-            <span>Controles: <kbd>Espacio</kbd> <kbd>↑</kbd> <kbd>W</kbd>, clic / toque o mando</span>
+            <span>Teclado: <kbd>Espacio</kbd> <kbd>↑</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>F</kbd> · Mando o Rueda táctil</span>
             <span class="pad-status" id="padStatus">🎮 Control no detectado</span>
             <a class="controls-gift-link" href="#detalles">🎁 Bandeja de detalles</a>
           </footer>
@@ -505,7 +573,7 @@
       <a href="#promesas">Pensamientos</a>
       <a href="#faq">Preguntas</a>
     </nav>
-    <span>© <span id="year">2026</span> José y Jessika V · Hecho con amor, Canvas y Web Audio.</span>
+    <span>© <span id="year">2026</span> José y Jessika V · Creado por <strong>MAOM IA</strong> · PWA + Canvas + Web Audio.</span>
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -520,6 +588,7 @@
   <script defer src="assets/js/game/state.js"></script>
   <script defer src="assets/js/game/world.js"></script>
   <script defer src="assets/js/services/audio.js"></script>
+  <script defer src="assets/js/services/pwa.js"></script>
 
   <!-- Motor del juego -->
   <script defer src="assets/js/game/entities.js"></script>

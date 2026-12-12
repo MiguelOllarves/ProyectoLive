@@ -1,4 +1,131 @@
-/* José y Jessika V - Componentes: botones, capitulos, galeria, notas, FAQ y toast */
+/* José y Jessika V - Componentes: intro MAOM IA, botones, capitulos, galeria, detalles, notas, FAQ y toast */
+
+    /* ---------- Intro animada MAOM IA ---------- */
+
+    body.splash-open {
+      overflow: hidden;
+    }
+
+    .splash-intro {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background:
+        radial-gradient(640px 420px at 20% 20%, rgba(244, 63, 94, 0.3), transparent 65%),
+        radial-gradient(640px 420px at 82% 80%, rgba(168, 85, 247, 0.32), transparent 65%),
+        #090414;
+      transition: opacity 0.45s ease, visibility 0.45s ease;
+    }
+
+    .splash-intro.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .splash-card {
+      width: min(440px, 100%);
+      text-align: center;
+      padding: 32px 26px;
+      border-radius: 28px;
+      background: linear-gradient(165deg, rgba(35, 16, 62, 0.92), rgba(14, 6, 28, 0.96));
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 60px rgba(244, 63, 94, 0.25);
+      animation: splashPop 0.65s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+
+    .splash-crest {
+      width: 68px;
+      height: 68px;
+      margin: 0 auto 14px;
+      border-radius: 22px;
+      display: grid;
+      place-items: center;
+      font-size: 2rem;
+      color: #fff;
+      background: linear-gradient(135deg, var(--rose), var(--pink) 55%, var(--violet));
+      box-shadow: 0 0 34px rgba(244, 63, 94, 0.65);
+      animation: heartbeat 1.6s ease-in-out infinite;
+    }
+
+    .splash-eyebrow {
+      display: inline-block;
+      font-family: var(--script);
+      font-size: 1.15rem;
+      color: var(--blush);
+      margin-bottom: 4px;
+    }
+
+    .splash-title {
+      font-family: var(--display);
+      font-size: clamp(1.9rem, 6vw, 2.55rem);
+      line-height: 1.05;
+      margin-bottom: 12px;
+    }
+
+    .splash-title span {
+      background: linear-gradient(100deg, #fde047, #fb7185 45%, #e879f9);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .splash-credit {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 7px 16px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #fef08a;
+      background: rgba(251, 191, 36, 0.14);
+      border: 1px solid rgba(251, 191, 36, 0.45);
+      margin-bottom: 14px;
+      box-shadow: 0 0 22px rgba(251, 191, 36, 0.22);
+    }
+
+    .splash-credit strong {
+      letter-spacing: 0.08em;
+      color: #fff;
+    }
+
+    .splash-sub {
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+      margin-bottom: 16px;
+    }
+
+    .splash-bar {
+      height: 5px;
+      width: 100%;
+      border-radius: 999px;
+      background: rgba(244, 114, 182, 0.16);
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .splash-bar span {
+      display: block;
+      height: 100%;
+      width: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--gold), var(--rose), var(--violet));
+      transform-origin: left center;
+      animation: splashLoad 4.1s linear forwards;
+    }
+
+    .splash-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
 
     /* ---------- Botones ---------- */
 

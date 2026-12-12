@@ -4,7 +4,7 @@
 
   const { W, GROUND_Y } = app.CONFIG;
   const { ctx } = app.dom;
-  const { player, jessica, thoughtBubble, jessicaDialog, joseDialog } = app.world;
+  const { player, jessica, thoughtBubble, jessicaDialog, joseDialog, stageBanner } = app.world;
   const drawRoundedRect = (x, y, w, h, r) => app.utils.drawRoundedRect(ctx, x, y, w, h, r);
   const drawHeartShape = (x, y, size, color) => app.utils.drawHeartShape(ctx, x, y, size, color);
 
@@ -35,6 +35,23 @@
       drawGiftAura(px, py - 24, 26, "#fde047");
     } else if (app.state.activeGift === "coffee") {
       drawGiftAura(px, py - 24, 22, "#f59e0b");
+    }
+
+    // Estela de fuego cuando José activa el Impulso
+    if (app.state.boostTimer > 0 && app.state.mode === "playing") {
+      ctx.save();
+      ctx.globalAlpha = Math.min(0.9, app.state.boostTimer * 1.4);
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      for (let i = 0; i < 3; i++) {
+        const fy = py - 34 + i * 11;
+        ctx.beginPath();
+        ctx.moveTo(px - 18, fy);
+        ctx.lineTo(px - 38 - (i % 2) * 10, fy);
+        ctx.stroke();
+      }
+      ctx.restore();
     }
 
     ctx.save();
@@ -137,6 +154,7 @@
   }
 
   function drawJessica() {
+    if (jessica.inCar) return;
     const idleBounce = app.state.mode === "idle" ? Math.abs(Math.sin(app.state.time * 5 + 1.2)) * 8 : 0;
     const jx = jessica.x + jessica.w / 2;
     const jy = jessica.y - idleBounce;
@@ -419,7 +437,8 @@
     const maxX = W - bw / 2 - 12;
     const bx = minX <= maxX ? Math.max(minX, Math.min(maxX, anchorX)) : maxX;
     // Franja superior del cielo: nunca tapa obstaculos, aves bajas ni monedas
-    const by = (side === "jessika" ? 42 : 76) + floatY;
+    const bannerShift = stageBanner && stageBanner.timer > 0 ? 30 : 0;
+    const by = (side === "jessika" ? 42 : 76) + bannerShift + floatY;
 
     ctx.translate(bx, by);
     ctx.scale(popIn, popIn);

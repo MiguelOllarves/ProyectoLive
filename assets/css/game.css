@@ -84,6 +84,17 @@
       letter-spacing: 0.03em;
     }
 
+    .level-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #1c0824;
+      background: linear-gradient(135deg, var(--gold), #f472b6);
+    }
+
     .stats {
       display: flex;
       align-items: center;
@@ -190,6 +201,11 @@
 
     .icon-btn:active {
       transform: scale(0.95);
+    }
+
+    .icon-btn.active {
+      background: rgba(244, 63, 94, 0.3);
+      border-color: rgba(244, 114, 182, 0.65);
     }
 
     .stage {
@@ -331,5 +347,291 @@
       background: rgba(244, 63, 94, 0.28);
       border-color: rgba(244, 114, 182, 0.6);
       transform: translateY(-1px);
+    }
+
+    /* ---------- HUD de pantalla completa ---------- */
+
+    .fs-hud {
+      display: none;
+      position: absolute;
+      top: max(10px, env(safe-area-inset-top));
+      left: max(12px, env(safe-area-inset-left));
+      right: max(12px, env(safe-area-inset-right));
+      z-index: 8;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .fs-pills,
+    .fs-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      pointer-events: auto;
+    }
+
+    .fs-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(12, 6, 23, 0.72);
+      border: 1px solid rgba(244, 114, 182, 0.35);
+      color: var(--text);
+      font-size: 0.74rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .fs-brand {
+      font-family: var(--display);
+      color: var(--blush);
+    }
+
+    .fs-wallet {
+      color: #f472b6;
+    }
+
+    .fs-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      background: rgba(12, 6, 23, 0.76);
+      color: #fff;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: grid;
+      place-items: center;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* ---------- Controles táctiles arcade (Rueda + Fuego + Salto) ---------- */
+
+    .touch-controls {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-top: 12px;
+      padding: 10px 14px;
+      border-radius: 18px;
+      background: rgba(12, 6, 23, 0.65);
+      border: 1px solid rgba(244, 114, 182, 0.25);
+      touch-action: none;
+    }
+
+    .touch-controls.force-show {
+      display: flex;
+    }
+
+    .touch-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      pointer-events: auto;
+    }
+
+    .virtual-wheel {
+      position: relative;
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, rgba(244, 114, 182, 0.22), rgba(15, 6, 30, 0.72));
+      border: 2px solid rgba(244, 114, 182, 0.55);
+      box-shadow: inset 0 0 18px rgba(244, 63, 94, 0.24), 0 8px 24px rgba(0, 0, 0, 0.42);
+      display: grid;
+      place-items: center;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    .wheel-dir {
+      position: absolute;
+      font-size: 0.62rem;
+      color: rgba(251, 207, 232, 0.62);
+      pointer-events: none;
+    }
+
+    .dir-up { top: 6px; left: 50%; transform: translateX(-50%); }
+    .dir-left { left: 8px; top: 50%; transform: translateY(-50%); }
+    .dir-right { right: 8px; top: 50%; transform: translateY(-50%); }
+
+    .wheel-knob {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--rose), var(--pink) 55%, var(--violet));
+      border: 2px solid rgba(255, 255, 255, 0.72);
+      box-shadow: 0 4px 16px rgba(244, 63, 94, 0.55);
+      pointer-events: none;
+      transition: transform 0.05s linear;
+    }
+
+    .touch-hint {
+      font-size: 0.65rem;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: rgba(251, 207, 232, 0.78);
+    }
+
+    .touch-right {
+      display: flex;
+      align-items: flex-end;
+      gap: 12px;
+      pointer-events: auto;
+    }
+
+    .touch-jump-btn,
+    .touch-boost-btn {
+      border: 2px solid rgba(255, 255, 255, 0.55);
+      border-radius: 50%;
+      color: #fff;
+      font-family: var(--display);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: transform 0.08s ease, filter 0.15s ease, opacity 0.2s ease;
+    }
+
+    .touch-jump-btn {
+      width: 86px;
+      height: 86px;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.9), rgba(236, 72, 153, 0.88) 55%, rgba(168, 85, 247, 0.9));
+      box-shadow: 0 10px 26px rgba(244, 63, 94, 0.52);
+    }
+
+    .touch-jump-btn span {
+      font-size: 1.5rem;
+    }
+
+    .touch-jump-btn small {
+      font-family: var(--body);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .touch-jump-btn.pressed,
+    .touch-jump-btn:active {
+      transform: scale(0.92);
+      filter: brightness(1.14);
+    }
+
+    .touch-boost-btn {
+      width: 58px;
+      height: 58px;
+      background: linear-gradient(135deg, rgba(249, 115, 22, 0.9), rgba(234, 88, 12, 0.9));
+      box-shadow: 0 8px 20px rgba(249, 115, 22, 0.45);
+    }
+
+    .touch-boost-btn span {
+      font-size: 1.15rem;
+    }
+
+    .touch-boost-btn small {
+      font-family: var(--body);
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    .touch-boost-btn.cooling {
+      opacity: 0.45;
+      filter: grayscale(0.5);
+    }
+
+    .touch-boost-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* ---------- Modo Pantalla Completa (botón o móvil horizontal) ---------- */
+
+    body.is-game-fullscreen {
+      overflow: hidden;
+    }
+
+    body.is-game-fullscreen .play-frame.reveal {
+      opacity: 1 !important;
+      transform: none !important;
+    }
+
+    .game-shell.is-fullscreen {
+      position: fixed;
+      inset: 0;
+      z-index: 950;
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      border-radius: 0;
+      border: 0;
+      padding: 0;
+      background: #0c0617;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .game-shell.is-fullscreen .hud,
+    .game-shell.is-fullscreen .controls {
+      display: none;
+    }
+
+    .game-shell.is-fullscreen .stage {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: 0;
+      background: #0c0617;
+    }
+
+    .game-shell.is-fullscreen canvas {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .game-shell.is-fullscreen .fs-hud {
+      display: flex;
+    }
+
+    .game-shell.is-fullscreen .touch-controls {
+      display: flex;
+      position: absolute;
+      left: max(16px, env(safe-area-inset-left));
+      right: max(16px, env(safe-area-inset-right));
+      bottom: max(12px, env(safe-area-inset-bottom));
+      z-index: 9;
+      margin: 0;
+      padding: 0;
+      background: transparent;
+      border: 0;
+      pointer-events: none;
+    }
+
+    .game-shell.is-fullscreen .virtual-wheel {
+      background: radial-gradient(circle at 35% 30%, rgba(244, 114, 182, 0.2), rgba(12, 6, 23, 0.48));
+      opacity: 0.88;
+    }
+
+    .game-shell.is-fullscreen .touch-jump-btn,
+    .game-shell.is-fullscreen .touch-boost-btn {
+      opacity: 0.88;
     }
 

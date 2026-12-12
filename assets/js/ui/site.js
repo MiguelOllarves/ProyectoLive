@@ -1,4 +1,4 @@
-/* José y Jessika V - Interacciones de la landing romantica */
+/* José y Jessika V - Interacciones de la landing romantica e intro MAOM IA */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
@@ -62,6 +62,53 @@
     }
   }
 
+  function initSplashIntro() {
+    const { splashIntro, splashEnterBtn } = app.dom;
+    if (!splashIntro) return;
+
+    let dismissed = false;
+    const closeSplash = (jumpToGame) => {
+      if (dismissed) return;
+      dismissed = true;
+      splashIntro.classList.add("hidden");
+      document.body.classList.remove("splash-open");
+      if (app.audio) app.audio.ensureAudio();
+      if (jumpToGame) {
+        const jugar = document.getElementById("jugar");
+        const isMobileTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+        if (jugar && (isMobileTouch || window.innerWidth <= 900)) {
+          jugar.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }
+      setTimeout(() => {
+        splashIntro.setAttribute("aria-hidden", "true");
+      }, 450);
+    };
+
+    document.body.classList.add("splash-open");
+
+    if (splashEnterBtn) {
+      splashEnterBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeSplash(true);
+      });
+    }
+
+    splashIntro.addEventListener("click", (e) => {
+      if (e.target.closest("[data-install-pwa]")) return;
+      closeSplash(true);
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (!dismissed && (e.code === "Enter" || e.code === "Space" || e.code === "Escape")) {
+        e.preventDefault();
+        closeSplash(false);
+      }
+    });
+
+    setTimeout(() => closeSplash(false), 4200);
+  }
+
   function initNavigation() {
     const { nav, navToggle, navLinks } = app.dom;
     if (!nav || !navToggle || !navLinks) return;
@@ -104,6 +151,7 @@
     if (initialized) return;
     initialized = true;
 
+    initSplashIntro();
     createAmbientHearts();
     initNavigation();
     initReveal();

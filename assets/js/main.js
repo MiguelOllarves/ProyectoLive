@@ -2,8 +2,14 @@
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
+  function syncSoundButtons(enabled) {
+    const icon = enabled ? "🔊" : "🔇";
+    if (app.dom.soundBtn) app.dom.soundBtn.textContent = icon;
+    if (app.dom.fsSoundBtn) app.dom.fsSoundBtn.textContent = icon;
+  }
+
   function boot() {
-    const { dom, engine, state, storage, themeUI, giftsUI, input, site, audio } = app;
+    const { dom, engine, state, storage, themeUI, giftsUI, input, site, audio, pwa } = app;
 
     engine.initCanvas();
     window.addEventListener("resize", engine.initCanvas);
@@ -19,16 +25,17 @@
     themeUI.init();
     if (giftsUI) giftsUI.init();
 
-    if (dom.soundBtn) {
-      dom.soundBtn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const enabled = audio.toggle();
-        dom.soundBtn.textContent = enabled ? "🔊" : "🔇";
-      });
-    }
+    const handleToggleSound = (e) => {
+      e.stopPropagation();
+      syncSoundButtons(audio.toggle());
+    };
+
+    if (dom.soundBtn) dom.soundBtn.addEventListener("click", handleToggleSound);
+    if (dom.fsSoundBtn) dom.fsSoundBtn.addEventListener("click", handleToggleSound);
 
     input.init();
     site.init();
+    if (pwa) pwa.init();
 
     requestAnimationFrame(engine.loop);
   }
