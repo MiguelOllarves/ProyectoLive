@@ -1,0 +1,51 @@
+/* OMAM y Jessika V - Base: variables de diseno, reset y tipografia */
+
+:root {
+      --bg: #0c0617;
+      --bg-soft: #150b26;
+      --panel: #1a0f2e;
+      --border: rgba(244, 114, 182, 0.2);
+      --text: #fff5f9;
+      --muted: #c7b6d6;
+      --rose: #f43f5e;
+      --pink: #ec4899;
+      --blush: #fbcfe8;
+      --violet: #a855f7;
+      --gold: #fbbf24;
+      --sky: #38bdf8;
+      --green: #4ade80;
+      --display: "Fredoka", system-ui, sans-serif;
+      --script: "Pacifico", cursive;
+      --body: "Outfit", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--body);
+      overflow-x: hidden;
+    }
+
+    a {
+      color: inherit;
+    }
+
+    img, svg {
+      display: block;
+    }
+
+    ::selection {
+      background: rgba(236, 72, 153, 0.4);
+    }
+

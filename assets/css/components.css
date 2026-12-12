@@ -1,0 +1,420 @@
+/* OMAM y Jessika V - Componentes: botones, capitulos, galeria, notas, FAQ y toast */
+
+    /* ---------- Botones ---------- */
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-family: var(--body);
+      font-weight: 800;
+      font-size: 0.95rem;
+      border: 0;
+      border-radius: 999px;
+      padding: 13px 24px;
+      cursor: pointer;
+      text-decoration: none;
+      color: #fff;
+      transition: transform 0.16s ease, filter 0.2s ease, box-shadow 0.2s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px) scale(0.98);
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, var(--rose) 0%, var(--pink) 52%, var(--violet) 100%);
+      box-shadow: 0 10px 30px rgba(244, 63, 94, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-main:hover {
+      filter: brightness(1.09);
+      box-shadow: 0 14px 38px rgba(236, 72, 153, 0.62);
+      transform: translateY(-2px);
+    }
+
+    .btn-ghost {
+      background: rgba(244, 114, 182, 0.08);
+      border: 1px solid rgba(244, 114, 182, 0.34);
+      color: var(--text);
+    }
+
+    .btn-ghost:hover {
+      background: rgba(244, 114, 182, 0.18);
+      border-color: rgba(244, 114, 182, 0.58);
+      transform: translateY(-1px);
+    }
+
+    .btn-nav {
+      padding: 10px 18px;
+      font-size: 0.86rem;
+    }
+
+
+    /* ---------- Capítulos de la historia ---------- */
+
+    .story-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .story-card {
+      position: relative;
+      padding: 26px 22px;
+      border-radius: 22px;
+      background: linear-gradient(180deg, rgba(35, 16, 62, 0.6), rgba(16, 8, 32, 0.65));
+      border: 1px solid var(--border);
+      overflow: hidden;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .story-card:hover {
+      transform: translateY(-6px);
+      border-color: rgba(244, 63, 94, 0.5);
+      box-shadow: 0 22px 44px rgba(8, 2, 20, 0.58);
+    }
+
+    .story-icon {
+      width: 50px;
+      height: 50px;
+      border-radius: 15px;
+      display: grid;
+      place-items: center;
+      margin-bottom: 18px;
+      font-size: 1.35rem;
+      background: linear-gradient(135deg, rgba(244, 63, 94, 0.22), rgba(168, 85, 247, 0.22));
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      box-shadow: 0 0 20px rgba(244, 63, 94, 0.2);
+    }
+
+    .story-step {
+      font-size: 0.68rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f472b6;
+      margin-bottom: 6px;
+    }
+
+    .story-card h3 {
+      font-family: var(--display);
+      font-size: 1.12rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .story-card p {
+      color: var(--muted);
+      font-size: 0.89rem;
+      line-height: 1.62;
+    }
+
+    /* ---------- Escenarios románticos interactivos ---------- */
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .scene-card {
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1.5px solid var(--border);
+      background: var(--bg-soft);
+      cursor: pointer;
+      text-align: left;
+      color: inherit;
+      font-family: inherit;
+      padding: 0;
+      transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .scene-card:hover {
+      transform: translateY(-5px);
+      border-color: rgba(244, 114, 182, 0.58);
+      box-shadow: 0 20px 44px rgba(8, 2, 20, 0.55);
+    }
+
+    .scene-card.active {
+      border-color: var(--rose);
+      box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.24), 0 22px 48px rgba(244, 63, 94, 0.22);
+    }
+
+    .scene {
+      position: relative;
+      height: 176px;
+      overflow: hidden;
+    }
+
+    .scene::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(1.6px 1.6px at 18% 24%, rgba(255, 255, 255, 0.8), transparent),
+        radial-gradient(1.4px 1.4px at 56% 18%, rgba(254, 240, 138, 0.7), transparent);
+      background-size: 130px 90px;
+      opacity: 0.55;
+    }
+
+    .scene::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 26px;
+      background: rgba(12, 6, 23, 0.28);
+    }
+
+    .scene-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      z-index: 2;
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(14, 6, 28, 0.78);
+      border: 1px solid rgba(244, 114, 182, 0.45);
+      color: #fff1f2;
+    }
+
+    .scene-card.active .scene-badge {
+      background: linear-gradient(135deg, var(--rose), var(--pink));
+      border-color: transparent;
+    }
+
+    .scene-chapter {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+      font-size: 0.62rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 9px;
+      border-radius: 999px;
+      background: rgba(14, 6, 28, 0.62);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: rgba(255, 255, 255, 0.82);
+      backdrop-filter: blur(4px);
+    }
+
+    .scene-card.active .scene-chapter {
+      background: rgba(14, 6, 28, 0.8);
+      border-color: rgba(255, 255, 255, 0.32);
+      color: #fff;
+    }
+
+    .scene-line {
+      flex: 1;
+      padding: 0 18px 18px;
+      color: var(--muted);
+      font-size: 0.82rem;
+      line-height: 1.55;
+    }
+
+    .scene-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 18px 8px;
+    }
+
+    .scene-meta h3 {
+      font-family: var(--display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .scene-meta span {
+      font-size: 0.72rem;
+      color: var(--blush);
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .gallery-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 18px;
+    }
+
+    /* ---------- Cartas y pensamientos ---------- */
+
+    .notes-grid {
+      display: grid;
+      grid-template-columns: 1.2fr 1fr 1fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .note-card {
+      padding: 26px;
+      border-radius: 22px;
+      background: rgba(26, 15, 46, 0.62);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+
+    .note-card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(244, 114, 182, 0.48);
+    }
+
+    .note-card.lead {
+      background: linear-gradient(150deg, rgba(244, 63, 94, 0.22), rgba(168, 85, 247, 0.18));
+      border-color: rgba(244, 114, 182, 0.42);
+    }
+
+    .note-quote {
+      font-family: var(--script);
+      font-size: 1.15rem;
+      color: var(--blush);
+    }
+
+    .note-card p {
+      color: #f3e8ff;
+      font-size: 0.94rem;
+      line-height: 1.64;
+    }
+
+    .note-author {
+      margin-top: auto;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+      font-size: 0.82rem;
+      background: linear-gradient(135deg, var(--sky), #2563eb);
+      color: #fff;
+      flex-shrink: 0;
+    }
+
+    .avatar.jessika {
+      background: linear-gradient(135deg, var(--rose), var(--pink), var(--violet));
+    }
+
+    .note-author b {
+      display: block;
+      font-size: 0.88rem;
+    }
+
+    .note-author span {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    /* ---------- FAQ ---------- */
+
+    .faq {
+      max-width: 800px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .faq details {
+      background: rgba(26, 15, 46, 0.62);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      transition: border-color 0.2s ease;
+    }
+
+    .faq details[open] {
+      border-color: rgba(244, 63, 94, 0.45);
+    }
+
+    .faq summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 18px 54px 18px 20px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      position: relative;
+    }
+
+    .faq summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .faq summary::after {
+      content: "♥";
+      position: absolute;
+      right: 20px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 0.95rem;
+      color: var(--rose);
+      transition: transform 0.22s ease;
+    }
+
+    .faq details[open] summary::after {
+      transform: translateY(-50%) scale(1.25);
+    }
+
+    .faq-a {
+      padding: 0 20px 20px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      line-height: 1.65;
+    }
+
+
+    /* ---------- Toast ---------- */
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 26px;
+      transform: translate(-50%, 20px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      max-width: min(560px, calc(100% - 32px));
+      padding: 14px 20px;
+      border-radius: 14px;
+      background: rgba(18, 8, 34, 0.95);
+      border: 1px solid rgba(244, 114, 182, 0.5);
+      box-shadow: 0 18px 50px rgba(6, 2, 16, 0.72);
+      color: var(--text);
+      font-size: 0.88rem;
+      line-height: 1.5;
+      text-align: center;
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+

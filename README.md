@@ -7,7 +7,7 @@
 ![Canvas 2D](https://img.shields.io/badge/Canvas_2D-EC4899?style=for-the-badge)
 ![Vercel Ready](https://img.shields.io/badge/Vercel-Ready-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
-> **OMAM y Jessika V** es una página interactiva y mini videojuego *endless runner* centrado en una historia de amor, construido completamente en **HTML, CSS y JavaScript puro** sin dependencias externas.
+> **OMAM y Jessika V** es una página interactiva y mini videojuego *endless runner* centrado en una historia de amor, construido con **HTML, CSS y JavaScript puro**, sin frameworks, dependencias de JavaScript ni paso de compilación. Solo se apoya en Google Fonts para la tipografía.
 
 Controla a **OMAM** mientras corre sin rendirse detrás de **Jessika V**, esquivando obstáculos y atrapando monedas doradas de amor. Cuando estés a punto de alcanzarla, aparece sobre la cabeza de OMAM el pensamiento **«Jessika la Inalcanzable ♥»** mientras ella acelera entre corazones, chispas y líneas de velocidad.
 
@@ -64,11 +64,50 @@ Controla a **OMAM** mientras corre sin rendirse detrás de **Jessika V**, esquiv
 
 ```text
 ProyectoLive/
-├── index.html     # Aplicación completa (landing animada + motor del juego en Canvas)
-├── vercel.json    # Configuración de despliegue estático, cabeceras y rutas para Vercel
-├── .gitignore     # Archivos excluidos del control de versiones
-└── README.md      # Documentación del proyecto
+├── index.html                  # Estructura semántica de la landing y el juego
+├── vercel.json                 # Configuración de despliegue estático, cabeceras y rutas
+├── .gitignore                  # Archivos excluidos del control de versiones
+├── README.md                   # Documentación del proyecto
+└── assets/
+    ├── css/
+    │   ├── base.css            # Reset, variables y estilos globales
+    │   ├── layout.css          # Navegación, hero, secciones y pie
+    │   ├── components.css      # Tarjetas, botones, stats y acordeón
+    │   ├── game.css            # Escenario del juego, HUD y overlays
+    │   ├── animations.css      # Keyframes y movimiento reducido
+    │   └── responsive.css      # Adaptaciones móvil/tablet (se carga al final)
+    └── js/
+        ├── core/
+        │   ├── config.js       # Constantes de canvas, física y almacenamiento
+        │   ├── dom.js          # Referencias centralizadas del DOM
+        │   ├── storage.js      # Tema y récord con compatibilidad de claves
+        │   └── utils.js        # Helpers de dibujo y matemáticas
+        ├── data/
+        │   └── themes.js       # Los 12 escenarios y sus paletas/ambientes
+        ├── game/
+        │   ├── state.js        # Estado mutable de la partida
+        │   ├── world.js        # Personajes, cielo y entidades del mundo
+        │   ├── entities.js     # Spawns de partículas, corazones y obstáculos
+        │   ├── scenery.js      # Fondo, suelo y ambiente por capítulo
+        │   ├── props.js        # Obstáculos, monedas y efectos
+        │   ├── characters.js   # Dibujo de OMAM, Jessika y pensamiento
+        │   └── engine.js       # Estados, física, colisiones, render y bucle
+        ├── services/
+        │   ├── audio.js        # Efectos sintetizados con Web Audio API
+        │   └── input.js        # Teclado, puntero y Gamepad
+        ├── ui/
+        │   ├── theme-ui.js     # Galería, selector y cambio de escenario
+        │   └── site.js         # Navegación, reveal, corazones y toasts
+        └── main.js             # Arranque y coordinación de todos los módulos
 ```
+
+### Arquitectura modular
+
+- `index.html` contiene únicamente el marcado; enlaza 6 hojas de estilo y 17 scripts clásicos con `defer` en orden de dependencias.
+- Cada archivo JS se registra en el namespace global `window.OMAM` (`app.CONFIG`, `app.THEMES`, `app.world`, `app.engine`, `app.themeUI`...), sin *bundler* ni módulos ES.
+- Esta decisión mantiene la compatibilidad con abrir el proyecto directamente mediante `file://`, además de funcionar en Vercel sin paso de compilación.
+- Los módulos de UI y servicios (`themeUI`, `input`, `site`) se inicializan desde `main.js`; el motor solo se arranca cuando el DOM y todos los módulos están listos.
+
 
 ---
 
