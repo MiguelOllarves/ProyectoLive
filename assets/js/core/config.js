@@ -27,12 +27,18 @@
     MAGNET_DURATION: 9.5,
     DOUBLE_JUMP_DURATION: 12,
     SHIELD_DURATION: 18,
+    FEVER_DURATION: 6.5,
+    REVIVE_COST: 100,
     STORAGE: Object.freeze({
       theme: "jose_jessika_v_theme",
       best: "jose_jessika_v_best",
       wallet: "jose_jessika_v_wallet",
       gifts: "jose_jessika_v_gifts",
       activeGift: "jose_jessika_v_active_gift",
+      skins: "jose_jessika_v_skins",
+      activeSkin: "jose_jessika_v_active_skin",
+      daily: "jose_jessika_v_daily",
+      vip: "jose_jessika_v_vip",
       missionsDone: "jose_jessika_v_missions_done",
       legacyBest: Object.freeze(["salto_runner_best"])
     })

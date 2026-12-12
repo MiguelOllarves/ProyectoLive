@@ -1,9 +1,22 @@
-/* José y Jessika V - Audio retro sintetizado con Web Audio API */
+/* José y Jessika V - Audio retro y musica arcade sintetizada con Web Audio API */
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
   let soundEnabled = true;
+  let musicEnabled = false;
+  let musicTimer = null;
+  let musicStep = 0;
   let audioCtx = null;
+
+  // Secuencia synthwave romantica/arcade en La menor (Am - F - C - G)
+  const LEAD_NOTES = [
+    440, 523.25, 659.25, 523.25, 587.33, 523.25, 493.88, 392,
+    349.23, 440, 523.25, 659.25, 587.33, 523.25, 493.88, 392
+  ];
+  const BASS_NOTES = [
+    110, 110, 110, 110, 87.31, 87.31, 87.31, 87.31,
+    130.81, 130.81, 130.81, 130.81, 98.0, 98.0, 98.0, 98.0
+  ];
 
   function ensureAudio() {
     if (!soundEnabled) return null;
@@ -48,6 +61,28 @@
       playNote(ac, 554.37, 0.07, 0.13, "triangle", 0.1);
       playNote(ac, 659.25, 0.14, 0.15, "triangle", 0.11);
       playNote(ac, 880, 0.22, 0.26, "sine", 0.12);
+      return;
+    }
+
+    if (type === "fever") {
+      playNote(ac, 261.63, 0, 0.12, "sawtooth", 0.09, 329.63);
+      playNote(ac, 392.0, 0.08, 0.14, "sawtooth", 0.1, 523.25);
+      playNote(ac, 523.25, 0.16, 0.18, "triangle", 0.12, 783.99);
+      playNote(ac, 783.99, 0.24, 0.32, "sine", 0.13, 1046.5);
+      return;
+    }
+
+    if (type === "revive") {
+      playNote(ac, 392.0, 0, 0.11, "triangle", 0.12);
+      playNote(ac, 523.25, 0.08, 0.13, "triangle", 0.12);
+      playNote(ac, 659.25, 0.16, 0.15, "triangle", 0.13);
+      playNote(ac, 1046.5, 0.24, 0.3, "sine", 0.14);
+      return;
+    }
+
+    if (type === "smash") {
+      playNote(ac, 220, 0, 0.11, "sawtooth", 0.12, 72);
+      playNote(ac, 680, 0.04, 0.14, "triangle", 0.1, 1120);
       return;
     }
 
@@ -139,9 +174,71 @@
     }
   }
 
+  function scheduleMusicTick() {
+    if (!musicEnabled || !soundEnabled) {
+      musicTimer = null;
+      return;
+    }
+    const isFever = app.state && app.state.feverTimer > 0;
+    const isPlaying = app.state && app.state.mode === "playing";
+    const stepMs = isFever ? 132 : isPlaying ? 175 : 230;
+
+    if (!document.hidden) {
+      const ac = ensureAudio();
+      if (ac) {
+        const idx = musicStep % LEAD_NOTES.length;
+        const octaveBoost = isFever ? 1.25 : 1;
+        playNote(ac, BASS_NOTES[idx] * (isFever ? 1.12 : 1), 0, stepMs / 1000 * 0.85, "triangle", 0.032);
+        if (isPlaying || idx % 2 === 0) {
+          playNote(ac, LEAD_NOTES[idx] * octaveBoost, 0, stepMs / 1000 * 0.72, isFever ? "sawtooth" : "sine", isFever ? 0.024 : 0.028);
+        }
+        musicStep = (musicStep + 1) % LEAD_NOTES.length;
+      }
+    }
+
+    musicTimer = setTimeout(scheduleMusicTick, stepMs);
+  }
+
+  function startMusic() {
+    musicEnabled = true;
+    if (app.state) app.state.musicEnabled = true;
+    if (!soundEnabled) return;
+    ensureAudio();
+    if (!musicTimer) scheduleMusicTick();
+  }
+
+  function stopMusic() {
+    musicEnabled = false;
+    if (app.state) app.state.musicEnabled = false;
+    if (musicTimer) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
+  }
+
+  function toggleMusic() {
+    if (musicEnabled) {
+      stopMusic();
+      return false;
+    }
+    if (!soundEnabled) soundEnabled = true;
+    startMusic();
+    return true;
+  }
+
+  function isMusicEnabled() {
+    return musicEnabled;
+  }
+
   function toggle() {
     soundEnabled = !soundEnabled;
-    if (soundEnabled) ensureAudio();
+    if (soundEnabled) {
+      ensureAudio();
+      if (musicEnabled && !musicTimer) scheduleMusicTick();
+    } else if (musicTimer) {
+      clearTimeout(musicTimer);
+      musicTimer = null;
+    }
     return soundEnabled;
   }
 
@@ -149,5 +246,14 @@
     return soundEnabled;
   }
 
-  app.audio = { ensureAudio, play, toggle, isEnabled };
+  app.audio = {
+    ensureAudio,
+    play,
+    toggle,
+    isEnabled,
+    startMusic,
+    stopMusic,
+    toggleMusic,
+    isMusicEnabled
+  };
 })();

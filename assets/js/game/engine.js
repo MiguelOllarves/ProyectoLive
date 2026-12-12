@@ -7,10 +7,11 @@
     PLAYER_BASE_X, PLAYER_MIN_X, PLAYER_MAX_X,
     CHASE_MAX, CHASE_TRIGGER, COIN_REWARD, COMBO_WINDOW, STREAK_DIALOG_STEP,
     LEVEL_INTERVAL, BOOST_COOLDOWN, POWERUP_INTERVAL_MIN, POWERUP_INTERVAL_MAX,
-    MAGNET_DURATION, DOUBLE_JUMP_DURATION, SHIELD_DURATION
+    MAGNET_DURATION, DOUBLE_JUMP_DURATION, SHIELD_DURATION, FEVER_DURATION, REVIVE_COST
   } = app.CONFIG;
   const {
     ctx, canvas, overlay, overlayTitle, overlayDesc, startBtn, challengeBtn,
+    reviveBtn, reviveAdBtn, shareCardBtn,
     scoreEl, bestEl, walletEl, levelEl,
     fsScoreEl, fsLevelEl, fsWalletEl, touchBoostBtn
   } = app.dom;
@@ -64,6 +65,41 @@
     touchBoostBtn.hidden = !playing;
     touchBoostBtn.classList.toggle("ready", playing && app.state.boostCooldown <= 0);
     touchBoostBtn.classList.toggle("cooling", playing && app.state.boostCooldown > 0);
+  }
+
+  function syncReviveButtons() {
+    const canOffer = app.state.mode === "gameover" && !app.state.revivedThisRun;
+    if (reviveBtn) {
+      reviveBtn.hidden = !canOffer;
+      const canAfford = app.state.wallet >= REVIVE_COST;
+      reviveBtn.disabled = !canAfford;
+      reviveBtn.textContent = `⚡ Revivir (${REVIVE_COST} ♥)`;
+      reviveBtn.title = canAfford
+        ? "Frena el carro y sigue corriendo con Escudo"
+        : `Necesitas ${REVIVE_COST} ♥ para revivir`;
+    }
+    if (reviveAdBtn) {
+      reviveAdBtn.hidden = !canOffer;
+    }
+  }
+
+  function activateFever() {
+    app.state.fever = 100;
+    app.state.feverTimer = FEVER_DURATION;
+    app.state.shakeTimer = 0.35;
+    playTone("fever");
+    spawnParticles(player.x + 24, player.y - 20, "#f97316", 18, 210);
+    spawnHeartSparks(player.x + 20, player.y - 42, 6);
+    showStageBanner("🔥 ¡MODO FIEBRE: MOTO TURBO! 🏍️", "¡Invencible! Destroza todo x2", "#f97316", 2.8);
+    showJoseLine("¡Ahora sí tengo moto, Teniente! 🏍️", 2.8, "#f97316");
+  }
+
+  function addFever(amount) {
+    if (app.state.mode !== "playing" || app.state.feverTimer > 0) return;
+    app.state.fever = Math.min(100, app.state.fever + amount);
+    if (app.state.fever >= 100) {
+      activateFever();
+    }
   }
 
   function showStageBanner(text, sub = "", accent = "#fbbf24", duration = 2.6) {
@@ -175,6 +211,7 @@
     playTone("boost");
     spawnParticles(player.x + 4, player.y - 22, "#f97316", 12, 130);
     spawnHeartSparks(player.x + 20, player.y - 36, 3);
+    addFever(18);
     recordMission("boost", 1);
 
     const line = nextFrom(app.DIALOGS && app.DIALOGS.joseStreak, joseLineIndex);
@@ -211,7 +248,16 @@
       if (e && e.detail && typeof e.detail.wallet === "number") {
         app.state.wallet = e.detail.wallet;
         syncWalletHud();
+        if (app.state.mode === "gameover") syncReviveButtons();
       }
+    });
+    window.addEventListener("jose:skinchange", (e) => {
+      if (e && e.detail && e.detail.skinId) {
+        app.state.activeSkin = e.detail.skinId;
+      }
+    });
+    window.addEventListener("jose:vipunlocked", () => {
+      if (app.storage) app.state.activeSkin = app.storage.getActiveSkin();
     });
   }
 
@@ -228,6 +274,9 @@
     app.state.supermanCooldown = 14;
     app.state.boostCooldown = 0;
     app.state.boostTimer = 0;
+    app.state.fever = 0;
+    app.state.feverTimer = 0;
+    app.state.revivedThisRun = false;
     app.state.shakeTimer = 0;
     app.state.overlayDelay = 0;
     app.state.coinStreak = 0;
@@ -284,6 +333,9 @@
 
     if (app.missions) app.missions.resetForRun();
     if (challengeBtn) challengeBtn.hidden = true;
+    if (shareCardBtn) shareCardBtn.hidden = true;
+    if (reviveBtn) reviveBtn.hidden = true;
+    if (reviveAdBtn) reviveAdBtn.hidden = true;
 
     syncHudCounters(0);
     syncBoostBtn();
@@ -298,6 +350,7 @@
     app.state.shakeTimer = 0.34;
     app.state.overlayDelay = 2.05;
     app.state.boostTimer = 0;
+    app.state.feverTimer = 0;
     app.state.comboTimer = 0;
     playTone("hit");
     spawnParticles(player.x + player.w / 2, player.y - player.h / 2, "#f43f5e", 18, 230);
@@ -336,7 +389,62 @@
     overlayDesc.textContent = `Nv. ${app.state.level} · ${total} pts · Combo máx x${app.state.maxCombo} · ${app.state.wallet} ♥`;
     startBtn.textContent = "Volver a correr 🔥";
     if (challengeBtn) challengeBtn.hidden = false;
+    if (shareCardBtn) shareCardBtn.hidden = false;
+    syncReviveButtons();
     syncBoostBtn();
+  }
+
+  function revive(viaSponsor = false) {
+    if (app.state.mode !== "gameover" || app.state.revivedThisRun) return false;
+
+    if (!viaSponsor) {
+      if (app.state.wallet < REVIVE_COST) return false;
+      app.state.wallet = app.storage.setWallet(app.state.wallet - REVIVE_COST);
+      syncWalletHud();
+      window.dispatchEvent(new CustomEvent("jose:walletchange", { detail: { wallet: app.state.wallet } }));
+    }
+
+    app.state.revivedThisRun = true;
+    app.state.mode = "playing";
+    app.state.overlayDelay = 0;
+    app.state.gameOverLock = 0;
+    app.state.invincibleTimer = 2.4;
+    app.state.powerups.shield = Math.max(app.state.powerups.shield, SHIELD_DURATION);
+    app.state.shakeTimer = 0.25;
+
+    gameoverCar.active = false;
+    gameoverCar.phase = "idle";
+
+    jessica.inCar = false;
+    jessica.x = Math.max(player.x + 190, 320);
+    jessica.y = GROUND_Y;
+    jessica.vy = 0;
+    jessica.onGround = true;
+    app.state.chaseDistance = Math.min(CHASE_MAX, Math.max(185, jessica.x - player.x));
+
+    player.y = GROUND_Y;
+    player.vy = 0;
+    player.onGround = true;
+
+    for (let i = obstacles.length - 1; i >= 0; i--) {
+      if (obstacles[i].x < player.x + 280) {
+        spawnParticles(obstacles[i].x + obstacles[i].w / 2, GROUND_Y - 24, "#fbbf24", 6, 120);
+        obstacles.splice(i, 1);
+      }
+    }
+
+    overlay.classList.add("hidden");
+    if (challengeBtn) challengeBtn.hidden = true;
+    if (shareCardBtn) shareCardBtn.hidden = true;
+    if (reviveBtn) reviveBtn.hidden = true;
+    if (reviveAdBtn) reviveAdBtn.hidden = true;
+    syncBoostBtn();
+
+    playTone("revive");
+    spawnHeartSparks(player.x + player.w / 2, player.y - 40, 8);
+    showStageBanner("⚡ ¡CARRO FRENADO! ¡SEGUNDA OPORTUNIDAD!", "¡Escudo activo para seguir corriendo!", "#fbbf24", 2.6);
+    showJessicaLine("¡Ok, me bajé del carro! 😳", 2.6, "#ec4899");
+    return true;
   }
 
   function triggerJump() {
@@ -578,6 +686,14 @@
       if (Math.random() < 0.5) spawnParticles(player.x + 4, player.y - 18, "#f97316", 1, 70);
     }
 
+    if (app.state.feverTimer > 0) {
+      app.state.feverTimer = Math.max(0, app.state.feverTimer - dt);
+      app.state.fever = (app.state.feverTimer / FEVER_DURATION) * 100;
+      if (Math.random() < 0.65) {
+        spawnParticles(player.x - 4, player.y - 12, Math.random() < 0.5 ? "#f97316" : "#fde047", 1, 90);
+      }
+    }
+
     if (app.state.level >= 2 && !superman.active) {
       app.state.supermanCooldown -= dt;
       if (app.state.supermanCooldown <= 0) {
@@ -586,10 +702,11 @@
       }
     }
 
+    const feverMult = app.state.feverTimer > 0 ? 1.22 : 1;
     const boostMult = app.state.boostTimer > 0 ? 1.12 : 1;
     app.state.speed = Math.min(MAX_SPEED, app.state.speed + 7.5 * dt);
-    const activeSpeed = app.state.speed * boostMult;
-    app.state.score += (activeSpeed * 0.045) * dt;
+    const activeSpeed = app.state.speed * Math.max(boostMult, feverMult);
+    app.state.score += (activeSpeed * (app.state.feverTimer > 0 ? 0.09 : 0.045)) * dt;
     syncHudCounters(Math.floor(app.state.score) + app.state.bonusScore);
 
     app.state.groundOffset = (app.state.groundOffset + activeSpeed * dt) % 48;
@@ -659,7 +776,8 @@
       jessica.dashTimer = Math.max(0, jessica.dashTimer - dt);
     } else {
       const wheelBonus = app.state.wheelX > 0.35 ? 6 : 0;
-      app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - (10 + wheelBonus) * dt);
+      const feverBonus = app.state.feverTimer > 0 ? 18 : 0;
+      app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - (10 + wheelBonus + feverBonus) * dt);
     }
 
     const targetJessicaX = player.x + app.state.chaseDistance;
@@ -778,24 +896,45 @@
       const ow = o.w - insetX * 2;
       const oh = o.h - 8;
 
-      if (app.state.invincibleTimer <= 0 && px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy) {
-        if (app.state.powerups.shield > 0) {
-          // El Escudo te salva del golpe y destruye el obstáculo!
-          app.state.powerups.shield = 0;
-          app.state.invincibleTimer = 0.95;
-          app.state.shakeTimer = 0.28;
-          playTone("shieldBreak");
-          spawnParticles(o.x + o.w / 2, GROUND_Y - o.h / 2, "#38bdf8", 18, 210);
-          popups.push({ x: player.x + player.w / 2, y: player.y - 54, text: "🛡️ ¡SALVADO!", life: 0.9 });
+      if (px < ox + ow && px + pw > ox && py < oy + oh && py + ph > oy) {
+        if (app.state.feverTimer > 0) {
+          // Modo Fiebre (Moto Turbo): destroza obstáculos en corazones y +100 pts!
+          app.state.bonusScore += 100;
+          app.state.wallet = app.storage.addWallet(25);
+          syncHudCounters(Math.floor(app.state.score) + app.state.bonusScore);
+          syncWalletHud();
+          window.dispatchEvent(new CustomEvent("jose:walletchange", { detail: { wallet: app.state.wallet } }));
+          app.state.shakeTimer = 0.16;
+          playTone("smash");
+          spawnParticles(o.x + o.w / 2, GROUND_Y - o.h / 2, "#f97316", 16, 220);
+          spawnHeartSparks(o.x + o.w / 2, GROUND_Y - o.h / 2, 3);
+          popups.push({ x: o.x + o.w / 2, y: GROUND_Y - o.h - 8, text: "💥 +100!", life: 0.85 });
+          recordMission("obstacle", 1);
+          if (o.type === "zombie" || o.type === "boulder") recordMission("hardObstacle", 1);
+          if (o.type === "dino") recordMission("dino", 1);
           obstacles.splice(i, 1);
           continue;
         }
-        endGame();
-        return;
+        if (app.state.invincibleTimer <= 0) {
+          if (app.state.powerups.shield > 0) {
+            // El Escudo te salva del golpe y destruye el obstáculo!
+            app.state.powerups.shield = 0;
+            app.state.invincibleTimer = 0.95;
+            app.state.shakeTimer = 0.28;
+            playTone("shieldBreak");
+            spawnParticles(o.x + o.w / 2, GROUND_Y - o.h / 2, "#38bdf8", 18, 210);
+            popups.push({ x: player.x + player.w / 2, y: player.y - 54, text: "🛡️ ¡SALVADO!", life: 0.9 });
+            obstacles.splice(i, 1);
+            continue;
+          }
+          endGame();
+          return;
+        }
       }
 
       if (!o.clearedByPlayer && o.x + o.w < player.x) {
         o.clearedByPlayer = true;
+        addFever(7);
         recordMission("obstacle", 1);
         if (o.type === "zombie" || o.type === "boulder") recordMission("hardObstacle", 1);
         if (o.type === "dino") recordMission("dino", 1);
@@ -831,6 +970,7 @@
           app.state.powerups.doubleJump = DOUBLE_JUMP_DURATION;
           player.airJumpsLeft = 1;
         }
+        addFever(16);
         recordMission("powerup", 1);
       }
 
@@ -874,6 +1014,7 @@
 
           recordMission("coin", 1);
           recordMission("combo", mult);
+          addFever(11);
 
           if (jessica.dashTimer <= 0) {
             app.state.chaseDistance = Math.max(CHASE_TRIGGER - 16, app.state.chaseDistance - 38);
@@ -947,6 +1088,7 @@
     syncBoostBtn,
     start: startGame,
     end: endGame,
+    revive,
     triggerJump,
     boost: triggerBoost,
     press: handlePress,

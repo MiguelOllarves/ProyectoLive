@@ -188,6 +188,21 @@
       showToast(`${detail.gift.icon} Jessika V: «${detail.gift.reaction}»`);
     });
 
+    window.addEventListener("jose:dailyclaimed", (e) => {
+      const d = e && e.detail ? e.detail : null;
+      if (!d) return;
+      launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.52, 26);
+      showToast(`🎁 ¡Racha Día ${d.day}! +${d.reward} ♥ añadidos a tu cartera.`);
+    });
+
+    window.addEventListener("jose:vipunlocked", (e) => {
+      const d = e && e.detail ? e.detail : null;
+      launchHeartBurst(window.innerWidth / 2, window.innerHeight * 0.5, 42);
+      if (d && d.firstTime) {
+        showToast("👑 ¡PASE VIP ACTIVADO! +2,000 ♥, todas las skins y detalles desbloqueados.");
+      }
+    });
+
     if (app.dom.year) {
       app.dom.year.textContent = new Date().getFullYear();
     }

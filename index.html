@@ -60,10 +60,10 @@
     <nav class="nav-links" id="navLinks" aria-label="Menú principal">
       <a href="#jugar">Jugar</a>
       <a href="#personalizar">Personalizar</a>
-      <a href="#detalles">Detalles</a>
+      <a href="#detalles">Tienda &amp; Skins</a>
+      <a href="#negocio">VIP / Encargar</a>
       <a href="#historia">La historia</a>
       <a href="#escenarios">Escenarios</a>
-      <a href="#faq">Preguntas</a>
     </nav>
     <a class="btn btn-main btn-nav nav-cta" href="#jugar">Perseguir a Jessika ♥</a>
     <button class="nav-toggle" id="navToggle" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="navLinks">
@@ -301,6 +301,9 @@
               <button class="icon-btn" id="fullscreenBtn" type="button" title="Modo pantalla completa horizontal" aria-label="Pantalla completa">
                 ⛶
               </button>
+              <button class="icon-btn" id="musicBtn" type="button" title="Activar música arcade" aria-label="Alternar música arcade">
+                🎵
+              </button>
               <button class="icon-btn" id="soundBtn" type="button" title="Activar o silenciar sonido" aria-label="Alternar sonido">
                 🔊
               </button>
@@ -319,7 +322,8 @@
                 <span class="fs-pill fs-wallet" id="fsWalletEl">0 ♥</span>
               </div>
               <div class="fs-actions">
-                <button class="fs-icon-btn" id="fsGiftsBtn" type="button" title="Ir a Bandeja de detalles" aria-label="Bandeja de detalles">🎁</button>
+                <button class="fs-icon-btn" id="fsGiftsBtn" type="button" title="Ir a Tienda y Detalles" aria-label="Tienda y Detalles">🎁</button>
+                <button class="fs-icon-btn" id="fsMusicBtn" type="button" title="Alternar música arcade" aria-label="Alternar música">🎵</button>
                 <button class="fs-icon-btn" id="fsSoundBtn" type="button" aria-label="Alternar sonido">🔊</button>
                 <button class="fs-icon-btn" id="fsExitBtn" type="button" aria-label="Salir de pantalla completa">✕</button>
               </div>
@@ -336,10 +340,13 @@
             <div class="overlay" id="overlay">
               <div class="card">
                 <h2 id="overlayTitle"><span data-name-pair>José y Jessika V</span> ♥</h2>
-                <p id="overlayDesc">Toca la pantalla o pulsa Espacio para saltar. Combos x2–x5, 🛡️ Escudo, 🧲 Imán, 🪽 Doble Salto y misiones en vivo.</p>
+                <p id="overlayDesc">Toca para saltar · Combos x2–x5, 🛡️ Escudo, 🧲 Imán, 🪽 Doble Salto y 🔥 Moto Turbo.</p>
                 <div class="overlay-actions">
                   <button class="btn-primary" id="startBtn" type="button">Jugar 🔥</button>
-                  <button class="btn-wa" id="challengeBtn" type="button" hidden>💬 Retar por WhatsApp</button>
+                  <button class="btn-revive" id="reviveBtn" type="button" hidden>⚡ Revivir (100 ♥)</button>
+                  <button class="btn-revive-ad" id="reviveAdBtn" type="button" hidden>🎬 Revivir Gratis</button>
+                  <button class="btn-card" id="shareCardBtn" type="button" hidden>📸 Tarjeta PNG</button>
+                  <button class="btn-wa" id="challengeBtn" type="button" hidden>💬 Retar WA</button>
                 </div>
               </div>
             </div>
@@ -408,9 +415,32 @@
 
     <section class="section" id="detalles">
       <div class="section-head reveal">
-        <span class="eyebrow">Bandeja de detalles</span>
-        <h2>Demuéstrale que un detalle sincero vale más</h2>
-        <p>Usa los corazones acumulados en la carrera para enviarle gestos a Jessika V. Cada detalle desbloquea una reacción en vivo, un pensamiento secreto y una bonificación visual durante el juego.</p>
+        <span class="eyebrow">Recompensas, Skins y Detalles</span>
+        <h2>Racha diaria, 5 skins y detalles para Jessika V</h2>
+        <p>Vuelve cada día por tu bono de corazones, desbloquea 5 trajes exclusivos para el corredor y sorprende a Jessika V con detalles que activan auras y pensamientos secretos.</p>
+      </div>
+
+      <div class="daily-card reveal">
+        <div class="daily-head">
+          <div>
+            <span class="eyebrow">Retención · 7 días</span>
+            <h3>Recompensa diaria</h3>
+          </div>
+          <span class="daily-streak-badge" id="dailyStreakBadge">🎁 ¡Empieza tu racha hoy!</span>
+        </div>
+        <div class="daily-strip" id="dailyStrip"></div>
+        <div class="daily-actions">
+          <button class="btn btn-main" id="dailyClaimBtn" type="button">🎁 Reclamar recompensa</button>
+          <button class="btn btn-ghost" id="sponsorRewardBtn" type="button">🎬 +200 ♥ Patrocinado</button>
+        </div>
+      </div>
+
+      <div class="skins-panel reveal">
+        <div class="skins-head">
+          <span class="eyebrow">Personalización del corredor</span>
+          <h3>5 Skins desbloqueables en pista</h3>
+        </div>
+        <div class="skin-grid" id="skinGrid"></div>
       </div>
 
       <div class="gift-tray reveal">
@@ -431,6 +461,28 @@
 
         <div class="gift-reaction" id="giftReactionEl" aria-live="polite"></div>
         <div class="gift-grid" id="giftGrid"></div>
+      </div>
+    </section>
+
+    <section class="section" id="negocio">
+      <div class="section-head reveal">
+        <span class="eyebrow">Monetización · MAOM IA Studio</span>
+        <h2>Encarga tu propio videojuego o activa el Pase VIP</h2>
+        <p>¿Quieres regalar un juego único con tu historia de amor, usarlo para hacer crecer tu TikTok o promocionar tu negocio con cupones? Pídelo por WhatsApp y recíbelo listo para celular.</p>
+      </div>
+
+      <div class="business-grid reveal" id="businessPackages"></div>
+
+      <div class="vip-box reveal">
+        <div class="vip-copy">
+          <span class="vip-badge" id="vipStatusBadge">💎 Pase VIP · Todo desbloqueado</span>
+          <h3>¿Ya tienes tu código VIP?</h3>
+          <p>Al activar el Pase VIP obtienes <strong>+2,000 ♥ al instante</strong>, las <strong>5 skins</strong> (incluyendo Capitán Millonario y Superhéroe) y todos los <strong>detalles y secretos</strong> desbloqueados.</p>
+        </div>
+        <div class="vip-form">
+          <input type="text" id="vipCodeInput" maxlength="24" placeholder="Ej: VIPMAOM2026" autocomplete="off" aria-label="Código VIP" />
+          <button class="btn btn-main" id="vipRedeemBtn" type="button">👑 Activar VIP</button>
+        </div>
       </div>
     </section>
 
@@ -605,11 +657,11 @@
     </div>
     <nav class="footer-links" aria-label="Enlaces del pie">
       <a href="#jugar">Jugar</a>
-      <a href="#detalles">Detalles</a>
+      <a href="#personalizar">Personalizar</a>
+      <a href="#detalles">Tienda &amp; Skins</a>
+      <a href="#negocio">VIP / Encargar</a>
       <a href="#historia">La historia</a>
       <a href="#escenarios">Escenarios</a>
-      <a href="#promesas">Pensamientos</a>
-      <a href="#faq">Preguntas</a>
     </nav>
     <span>© <span id="year">2026</span> José y Jessika V · Creado por <strong>MAOM IA</strong> · PWA + Canvas + Web Audio.</span>
   </footer>
@@ -621,8 +673,10 @@
   <script defer src="assets/js/core/profile.js"></script>
   <script defer src="assets/js/data/themes.js"></script>
   <script defer src="assets/js/data/gifts.js"></script>
+  <script defer src="assets/js/data/skins.js"></script>
   <script defer src="assets/js/core/dom.js"></script>
   <script defer src="assets/js/core/storage.js"></script>
+  <script defer src="assets/js/core/monetization.js"></script>
   <script defer src="assets/js/core/utils.js"></script>
   <script defer src="assets/js/game/state.js"></script>
   <script defer src="assets/js/game/world.js"></script>
@@ -632,6 +686,7 @@
   <!-- Motor del juego -->
   <script defer src="assets/js/game/entities.js"></script>
   <script defer src="assets/js/game/missions.js"></script>
+  <script defer src="assets/js/game/retention.js"></script>
   <script defer src="assets/js/game/scenery.js"></script>
   <script defer src="assets/js/game/props.js"></script>
   <script defer src="assets/js/game/characters.js"></script>
@@ -642,6 +697,8 @@
   <script defer src="assets/js/ui/theme-ui.js"></script>
   <script defer src="assets/js/ui/gifts-ui.js"></script>
   <script defer src="assets/js/ui/viral-ui.js"></script>
+  <script defer src="assets/js/ui/share-card.js"></script>
+  <script defer src="assets/js/ui/store-ui.js"></script>
   <script defer src="assets/js/ui/site.js"></script>
 
   <!-- Arranque de la aplicacion -->

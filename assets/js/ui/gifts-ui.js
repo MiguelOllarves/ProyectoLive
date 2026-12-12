@@ -197,6 +197,7 @@
     }
 
     window.addEventListener("jose:walletchange", render);
+    window.addEventListener("jose:vipunlocked", render);
   }
 
   app.giftsUI = { init, render, sendGift };

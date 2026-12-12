@@ -19,19 +19,123 @@
     ctx.restore();
   }
 
+  function drawMotoTurbo(wheelRot) {
+    // Llama trasera del escape
+    const flameLen = 20 + Math.sin(app.state.time * 42) * 7;
+    ctx.fillStyle = "#dc2626";
+    ctx.beginPath();
+    ctx.moveTo(-24, -10);
+    ctx.lineTo(-24 - flameLen, -7);
+    ctx.lineTo(-24, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = "#fde047";
+    ctx.beginPath();
+    ctx.moveTo(-24, -9);
+    ctx.lineTo(-24 - flameLen * 0.58, -7);
+    ctx.lineTo(-24, -5);
+    ctx.closePath();
+    ctx.fill();
+
+    // Haz de luz del faro delantero
+    ctx.save();
+    ctx.globalAlpha = 0.24;
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.moveTo(26, -21);
+    ctx.lineTo(86, -34);
+    ctx.lineTo(86, -4);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+
+    // Ruedas deportivas girando con aros de fuego
+    const drawMotoWheel = (wx) => {
+      ctx.save();
+      ctx.translate(wx, -9);
+      ctx.rotate(wheelRot);
+      ctx.fillStyle = "#0f172a";
+      ctx.beginPath();
+      ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(-5, 0); ctx.lineTo(5, 0);
+      ctx.moveTo(0, -5); ctx.lineTo(0, 5);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawMotoWheel(-17);
+    drawMotoWheel(19);
+
+    // Chasis deportivo rojo-dorado
+    ctx.fillStyle = "#b91c1c";
+    ctx.beginPath();
+    ctx.moveTo(-23, -12);
+    ctx.lineTo(-14, -22);
+    ctx.lineTo(15, -24);
+    ctx.lineTo(27, -18);
+    ctx.lineTo(22, -10);
+    ctx.lineTo(-19, -9);
+    ctx.closePath();
+    ctx.fill();
+
+    // Franja dorada y asiento
+    ctx.fillStyle = "#fbbf24";
+    drawRoundedRect(-11, -18, 28, 3.6, 1.8);
+    ctx.fillStyle = "#0f172a";
+    drawRoundedRect(-15, -24, 15, 4.5, 2.2);
+
+    // Parabrisas y manillar
+    ctx.strokeStyle = "#38bdf8";
+    ctx.lineWidth = 2.6;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(15, -24);
+    ctx.lineTo(21, -31);
+    ctx.stroke();
+
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(26, -20, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
   function drawPlayer() {
     const idleBounce = app.state.mode === "idle" ? Math.abs(Math.sin(app.state.time * 5)) * 10 : 0;
     const px = player.x + player.w / 2;
     const py = player.y - idleBounce;
+    const feverOn = app.state.feverTimer > 0 && app.state.mode === "playing";
+    const skin = (app.SKINS && app.SKINS[app.state.activeSkin]) || (app.SKINS && app.SKINS.capitan) || {
+      id: "capitan",
+      jacket: "#2563eb",
+      collar: "#f43f5e",
+      scarf: "#f43f5e",
+      arm: "#60a5fa",
+      cap: "#0ea5e9",
+      pants: "#1e293b",
+      rank: "#fde047",
+      glasses: null,
+      cape: false,
+      goldChain: false
+    };
 
     const heightAboveGround = Math.max(0, GROUND_Y - py);
     const shadowScale = Math.max(0.35, 1 - heightAboveGround / 220);
     ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
     ctx.beginPath();
-    ctx.ellipse(px, GROUND_Y + 3, 18 * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
+    ctx.ellipse(px, GROUND_Y + 3, (feverOn ? 27 : 18) * shadowScale, 5 * shadowScale, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    if (app.state.activeGift === "kids") {
+    if (feverOn) {
+      drawGiftAura(px, py - 24, 34, "#f97316");
+    } else if (app.state.activeGift === "kids") {
       drawGiftAura(px, py - 24, 26, "#fde047");
     } else if (app.state.activeGift === "coffee") {
       drawGiftAura(px, py - 24, 22, "#f59e0b");
@@ -49,25 +153,25 @@
       ctx.restore();
     }
 
-    // Estela de fuego cuando José activa el Impulso o llega a Combo x5
-    if ((app.state.boostTimer > 0 || app.state.comboMultiplier >= 5) && app.state.mode === "playing") {
+    // Estela de fuego cuando José activa el Impulso, Fiebre o Combo x5
+    if ((feverOn || app.state.boostTimer > 0 || app.state.comboMultiplier >= 5) && app.state.mode === "playing") {
       ctx.save();
-      ctx.globalAlpha = app.state.boostTimer > 0 ? Math.min(0.9, app.state.boostTimer * 1.4) : 0.65;
-      ctx.strokeStyle = "#f97316";
-      ctx.lineWidth = 3;
+      ctx.globalAlpha = feverOn ? 0.92 : (app.state.boostTimer > 0 ? Math.min(0.9, app.state.boostTimer * 1.4) : 0.65);
+      ctx.strokeStyle = feverOn ? "#fde047" : "#f97316";
+      ctx.lineWidth = feverOn ? 3.4 : 3;
       ctx.lineCap = "round";
       for (let i = 0; i < 3; i++) {
-        const fy = py - 34 + i * 11;
+        const fy = py - 36 + i * 11;
         ctx.beginPath();
-        ctx.moveTo(px - 18, fy);
-        ctx.lineTo(px - 38 - (i % 2) * 10, fy);
+        ctx.moveTo(px - 22, fy);
+        ctx.lineTo(px - 44 - (i % 2) * 12, fy);
         ctx.stroke();
       }
       ctx.restore();
     }
 
-    // Parpadeo breve de invencibilidad tras salvarse con Escudo
-    if (app.state.invincibleTimer > 0 && Math.floor(app.state.time * 18) % 2 === 0) {
+    // Parpadeo breve de invencibilidad tras salvarse con Escudo (no en Fiebre)
+    if (!feverOn && app.state.invincibleTimer > 0 && Math.floor(app.state.time * 18) % 2 === 0) {
       ctx.save();
       ctx.globalAlpha = 0.52;
     } else {
@@ -78,7 +182,7 @@
     if (app.state.powerups && app.state.powerups.doubleJump > 0 && app.state.mode === "playing") {
       const flap = Math.sin(app.state.time * 16) * 5;
       ctx.save();
-      ctx.translate(px, py - 28);
+      ctx.translate(px, py - (feverOn ? 36 : 28));
       ctx.fillStyle = "rgba(254, 240, 138, 0.9)";
       ctx.beginPath();
       ctx.moveTo(-8, 0);
@@ -94,56 +198,108 @@
     ctx.scale(player.scaleX, player.scaleY);
 
     if (!player.onGround && app.state.mode === "playing") {
-      const tilt = Math.max(-0.18, Math.min(0.22, player.vy / 2400));
+      const tilt = Math.max(-0.2, Math.min(0.22, player.vy / 2400));
       ctx.rotate(tilt);
+    } else if (feverOn) {
+      ctx.rotate(-0.07);
     }
 
-    // Bufanda roja ondeando
-    const wave = Math.sin(app.state.time * 16) * 4;
-    ctx.strokeStyle = "#f43f5e";
-    ctx.lineWidth = 6;
-    ctx.lineCap = "round";
-    ctx.beginPath();
-    ctx.moveTo(-8, -26);
-    ctx.quadraticCurveTo(-20, -26 + wave, -28, -20 - wave * 0.7);
-    ctx.stroke();
+    // Moto de Fuego debajo de José durante Modo Fiebre!
+    if (feverOn) {
+      drawMotoTurbo(app.state.time * 24);
+      ctx.translate(-3, -11);
+    }
 
-    // Piernas
+    // Capa de Superheroe o Bufanda ondeando
+    const wave = Math.sin(app.state.time * 16) * 4;
+    if (skin.cape) {
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.moveTo(-6, -30);
+      ctx.quadraticCurveTo(-22, -32 + wave, -36, -18 - wave * 0.7);
+      ctx.quadraticCurveTo(-22, -10 + wave * 0.4, -8, -14);
+      ctx.closePath();
+      ctx.fill();
+    } else {
+      ctx.strokeStyle = skin.scarf;
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-8, -26);
+      ctx.quadraticCurveTo(-20, -26 + wave, -28, -20 - wave * 0.7);
+      ctx.stroke();
+    }
+
+    // Piernas (sentado en moto o corriendo)
     const legSwing = player.onGround
       ? Math.sin(player.runPhase) * (app.state.mode === "idle" ? 2 : 9)
       : 7;
 
-    ctx.strokeStyle = "#1e293b";
+    ctx.strokeStyle = skin.pants;
     ctx.lineWidth = 6;
     ctx.lineCap = "round";
 
-    ctx.beginPath();
-    ctx.moveTo(-4, -14);
-    ctx.lineTo(-4 - legSwing, player.onGround ? -3 : -8);
-    ctx.stroke();
+    if (feverOn) {
+      ctx.beginPath();
+      ctx.moveTo(-2, -14);
+      ctx.lineTo(8, -7);
+      ctx.lineTo(3, -1);
+      ctx.stroke();
+    } else {
+      ctx.beginPath();
+      ctx.moveTo(-4, -14);
+      ctx.lineTo(-4 - legSwing, player.onGround ? -3 : -8);
+      ctx.stroke();
 
-    ctx.beginPath();
-    ctx.moveTo(5, -14);
-    ctx.lineTo(5 + legSwing, player.onGround ? -3 : -12);
-    ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(5, -14);
+      ctx.lineTo(5 + legSwing, player.onGround ? -3 : -12);
+      ctx.stroke();
+    }
 
-    // Cuerpo de José (Capitan ingeniero TI)
-    ctx.fillStyle = "#2563eb";
+    // Cuerpo de José (con skin activa)
+    ctx.fillStyle = skin.jacket;
     drawRoundedRect(-12, -31, 24, 20, 8);
 
-    ctx.fillStyle = "#f43f5e";
+    ctx.fillStyle = skin.collar;
     drawRoundedRect(-11, -31, 22, 6, 3);
 
-    // Galon discreto de Capitan en el hombro
-    ctx.fillStyle = "#fde047";
-    drawRoundedRect(-9, -24, 5, 2.4, 1);
+    // Emblema especial de Skin (Superheroe, Millonario o Galon Capitan)
+    if (skin.id === "super") {
+      ctx.fillStyle = "#facc15";
+      ctx.beginPath();
+      ctx.moveTo(3, -24);
+      ctx.lineTo(8, -20);
+      ctx.lineTo(3, -16);
+      ctx.lineTo(-2, -20);
+      ctx.closePath();
+      ctx.fill();
+    } else if (skin.goldChain) {
+      ctx.strokeStyle = "#fde047";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(-5, -26);
+      ctx.quadraticCurveTo(2, -16, 7, -26);
+      ctx.stroke();
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.arc(2, -19, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else {
+      ctx.fillStyle = skin.rank;
+      drawRoundedRect(-9, -24, 5, 2.4, 1);
+    }
 
     // Brazo
-    ctx.strokeStyle = "#60a5fa";
+    ctx.strokeStyle = skin.arm;
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(0, -24);
-    ctx.lineTo(player.onGround ? -legSwing * 0.65 : 10, player.onGround ? -15 : -30);
+    if (feverOn) {
+      ctx.lineTo(16, -21);
+    } else {
+      ctx.lineTo(player.onGround ? -legSwing * 0.65 : 10, player.onGround ? -15 : -30);
+    }
     ctx.stroke();
 
     // Cabeza
@@ -152,14 +308,14 @@
     ctx.arc(0, -40, 13, 0, Math.PI * 2);
     ctx.fill();
 
-    // Gorra
-    ctx.fillStyle = "#0ea5e9";
+    // Gorra / casco de la skin
+    ctx.fillStyle = skin.cap;
     ctx.beginPath();
     ctx.arc(0, -43, 13, Math.PI, 0);
     ctx.fill();
     drawRoundedRect(-2, -45, 18, 4.5, 2.5);
 
-    // Rostro
+    // Rostro y lentes/visor opcionales de la skin
     ctx.fillStyle = "#0f172a";
     if (app.state.mode === "gameover") {
       ctx.strokeStyle = "#0f172a";
@@ -168,6 +324,11 @@
       ctx.moveTo(1, -42); ctx.lineTo(6, -37);
       ctx.moveTo(6, -42); ctx.lineTo(1, -37);
       ctx.stroke();
+    } else if (skin.glasses) {
+      ctx.fillStyle = skin.glasses;
+      drawRoundedRect(-1, -43, 12.5, 5, 2.2);
+      ctx.fillStyle = skin.id === "hacker" ? "#ecfeff" : "#fde047";
+      ctx.fillRect(1, -41.6, 5, 1.4);
     } else if (player.blinkTimer < 0) {
       ctx.fillRect(2, -40, 6, 2);
     } else {
@@ -187,6 +348,15 @@
 
     ctx.restore();
 
+    // Billete flotante sutil para la skin Capitán Millonario
+    if (skin.goldChain && app.state.mode === "playing" && Math.sin(app.state.time * 12) > 0.2) {
+      ctx.save();
+      ctx.font = '800 11px "Outfit", sans-serif';
+      ctx.fillStyle = "#4ade80";
+      ctx.fillText("$", px - 26, py - 34 + Math.sin(app.state.time * 9) * 5);
+      ctx.restore();
+    }
+
     // Burbuja de Escudo protector alrededor de José
     if (app.state.powerups && app.state.powerups.shield > 0 && app.state.mode === "playing") {
       const pulse = 1 + Math.sin(app.state.time * 7) * 0.05;
@@ -195,7 +365,7 @@
       ctx.strokeStyle = "rgba(56, 189, 248, 0.85)";
       ctx.lineWidth = 2.4;
       ctx.beginPath();
-      ctx.arc(px, py - 25, 29 * pulse, 0, Math.PI * 2);
+      ctx.arc(px, py - (feverOn ? 30 : 25), (feverOn ? 34 : 29) * pulse, 0, Math.PI * 2);
       ctx.fill();
       ctx.stroke();
       ctx.restore();

@@ -109,6 +109,74 @@
     return next;
   }
 
+  function getUnlockedSkins() {
+    const base = ["capitan"];
+    const raw = safeGet(STORAGE.skins);
+    if (!raw) return base;
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return base;
+      const merged = new Set(base);
+      for (const id of parsed) {
+        if (app.SKINS && app.SKINS[id]) merged.add(id);
+      }
+      return Array.from(merged);
+    } catch {
+      return base;
+    }
+  }
+
+  function unlockSkin(skinId) {
+    const list = getUnlockedSkins();
+    if (!list.includes(skinId) && app.SKINS && app.SKINS[skinId]) {
+      list.push(skinId);
+      safeSet(STORAGE.skins, JSON.stringify(list));
+    }
+    return list;
+  }
+
+  function getActiveSkin() {
+    const id = safeGet(STORAGE.activeSkin);
+    if (id && app.SKINS && app.SKINS[id] && getUnlockedSkins().includes(id)) {
+      return id;
+    }
+    return "capitan";
+  }
+
+  function setActiveSkin(skinId) {
+    if (app.SKINS && app.SKINS[skinId] && getUnlockedSkins().includes(skinId)) {
+      safeSet(STORAGE.activeSkin, skinId);
+      return skinId;
+    }
+    return "capitan";
+  }
+
+  function getDaily() {
+    const raw = safeGet(STORAGE.daily);
+    if (!raw) return { lastDate: "", streak: 0 };
+    try {
+      const parsed = JSON.parse(raw);
+      return {
+        lastDate: typeof parsed.lastDate === "string" ? parsed.lastDate : "",
+        streak: Number(parsed.streak) || 0
+      };
+    } catch {
+      return { lastDate: "", streak: 0 };
+    }
+  }
+
+  function setDaily(obj) {
+    safeSet(STORAGE.daily, JSON.stringify({ lastDate: obj.lastDate || "", streak: Number(obj.streak) || 0 }));
+  }
+
+  function isVip() {
+    return safeGet(STORAGE.vip) === "1";
+  }
+
+  function setVip(val) {
+    safeSet(STORAGE.vip, val ? "1" : "0");
+  }
+
   app.storage = {
     getTheme,
     setTheme,
@@ -122,6 +190,14 @@
     getActiveGift,
     setActiveGift,
     getMissionsDone,
-    addMissionsDone
+    addMissionsDone,
+    getUnlockedSkins,
+    unlockSkin,
+    getActiveSkin,
+    setActiveSkin,
+    getDaily,
+    setDaily,
+    isVip,
+    setVip
   };
 })();

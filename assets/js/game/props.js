@@ -2,7 +2,7 @@
 (() => {
   const app = (window.JOSE = window.JOSE || {});
 
-  const { W, GROUND_Y } = app.CONFIG;
+  const { W, H, GROUND_Y } = app.CONFIG;
   const { ctx } = app.dom;
   const { heartSparks, particles, popups, superman, gameoverCar, stageBanner, jessica } = app.world;
   const drawRoundedRect = (x, y, w, h, r) => app.utils.drawRoundedRect(ctx, x, y, w, h, r);
@@ -45,6 +45,19 @@
 
   function drawArcadeHud() {
     if (app.state.mode !== "playing") return;
+
+    // 0. Resplandor dorado-fuego en bordes de pantalla durante Modo Fiebre (Moto Turbo)
+    if (app.state.feverTimer > 0) {
+      const pulse = 0.32 + Math.sin(app.state.time * 14) * 0.14;
+      ctx.save();
+      ctx.strokeStyle = `rgba(249, 115, 22, ${pulse.toFixed(2)})`;
+      ctx.lineWidth = 10;
+      ctx.strokeRect(5, 5, W - 10, H - 10);
+      ctx.strokeStyle = `rgba(253, 224, 71, ${(pulse * 0.85).toFixed(2)})`;
+      ctx.lineWidth = 3;
+      ctx.strokeRect(2, 2, W - 4, H - 4);
+      ctx.restore();
+    }
 
     // 1. Píldora de Combo x2–x5 (izquierda)
     if (app.state.comboMultiplier >= 2 && app.state.comboTimer > 0) {
@@ -147,6 +160,51 @@
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText(label, W / 2, by + 11.5);
+      ctx.restore();
+    }
+
+    // 4. Barra de Fiebre / Moto Turbo en la franja inferior izquierda del suelo (nunca tapa nada)
+    const feverPct = Math.max(0, Math.min(100, app.state.fever || 0));
+    const feverActive = app.state.feverTimer > 0;
+    if (feverPct > 0 || feverActive) {
+      const bx = 14;
+      const by = 323;
+      const bw = 156;
+      const bh = 25;
+      const fillRatio = feverPct / 100;
+
+      ctx.save();
+      ctx.fillStyle = "rgba(15, 6, 30, 0.84)";
+      ctx.beginPath();
+      ctx.roundRect(bx, by, bw, bh, 12.5);
+      ctx.fill();
+      ctx.strokeStyle = feverActive ? "#fde047" : "rgba(249, 115, 22, 0.72)";
+      ctx.lineWidth = feverActive ? 2.2 : 1.5;
+      ctx.stroke();
+
+      // Fondo y relleno de la barra de fiebre
+      const barX = bx + 9;
+      const barY = by + 16;
+      const barW = bw - 18;
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      drawRoundedRect(barX, barY, barW, 4.5, 2.2);
+
+      const grad = ctx.createLinearGradient(barX, barY, barX + barW, barY);
+      grad.addColorStop(0, "#f97316");
+      grad.addColorStop(0.55, "#ec4899");
+      grad.addColorStop(1, "#fde047");
+      ctx.fillStyle = grad;
+      drawRoundedRect(barX, barY, Math.max(4, barW * fillRatio), 4.5, 2.2);
+
+      ctx.font = '800 10.5px "Outfit", system-ui, sans-serif';
+      ctx.fillStyle = feverActive ? "#fde047" : "#fed7aa";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(
+        feverActive ? "🔥 ¡MOTO TURBO ACTIVA! 🏍️" : `🔥 FIEBRE ${Math.round(feverPct)}%`,
+        bx + bw / 2,
+        by + 9.5
+      );
       ctx.restore();
     }
   }
