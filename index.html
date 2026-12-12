@@ -31,10 +31,10 @@
       <span class="splash-eyebrow">Una historia de amor sin fin</span>
       <h2 class="splash-title">José y <span>Jessika V</span></h2>
       <p class="splash-credit">✨ Creado por <strong>MAOM IA</strong> ✨</p>
-      <p class="splash-sub">Gira tu teléfono en horizontal para pantalla completa arcade con rueda y botón de salto.</p>
+      <p class="splash-sub">Toca la pantalla para saltar. Al entrar se abrirá en modo juego a pantalla completa.</p>
       <div class="splash-bar" aria-hidden="true"><span></span></div>
       <div class="splash-actions">
-        <button class="btn btn-main" id="splashEnterBtn" type="button">Entrar a jugar ♥</button>
+        <button class="btn btn-main" id="splashEnterBtn" type="button">Jugar ahora ♥</button>
         <button class="btn btn-ghost" type="button" data-install-pwa>📲 Instalar App</button>
       </div>
     </div>
@@ -319,46 +319,49 @@
                 <span class="fs-pill fs-wallet" id="fsWalletEl">0 ♥</span>
               </div>
               <div class="fs-actions">
+                <button class="fs-icon-btn" id="fsGiftsBtn" type="button" title="Ir a Bandeja de detalles" aria-label="Bandeja de detalles">🎁</button>
                 <button class="fs-icon-btn" id="fsSoundBtn" type="button" aria-label="Alternar sonido">🔊</button>
                 <button class="fs-icon-btn" id="fsExitBtn" type="button" aria-label="Salir de pantalla completa">✕</button>
               </div>
             </div>
 
+            <!-- Aviso discreto si el celular sigue en vertical estando en pantalla completa -->
+            <div class="rotate-tip" aria-hidden="true">↻ Gira tu cel en horizontal para ver el juego completo</div>
+
+            <!-- Botón sutil y transparente de impulso de fuego (toca cualquier parte para saltar) -->
+            <button class="ghost-boost-btn" id="touchBoostBtn" type="button" aria-label="Impulso de fuego">
+              <span>🔥</span>
+            </button>
+
             <div class="overlay" id="overlay">
               <div class="card">
                 <h2 id="overlayTitle">José y Jessika V ♥</h2>
-                <p id="overlayDesc">Esquiva cajas, zombis, piedras rodando, fuego y hasta un dinosaurio. Si te atrapan… ¡llega otro en carro y se la lleva! Mantén pulsado para saltar más alto.</p>
-                <button class="btn-primary" id="startBtn" type="button">Empezar historia 🔥</button>
+                <p id="overlayDesc">Toca la pantalla o pulsa Espacio para saltar. ¡Esquiva todo y no dejes que se vaya en carro!</p>
+                <button class="btn-primary" id="startBtn" type="button">Jugar 🔥</button>
+              </div>
+            </div>
+
+            <!-- Controles fantasma transparentes (opcionales con el botón 🕹️) -->
+            <div class="touch-controls" id="touchControls" aria-label="Controles táctiles transparentes">
+              <div class="touch-left">
+                <div class="virtual-wheel" id="touchWheel" role="slider" aria-label="Rueda direccional transparente" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
+                  <span class="wheel-dir dir-up" aria-hidden="true">▲</span>
+                  <span class="wheel-dir dir-left" aria-hidden="true">◀</span>
+                  <span class="wheel-dir dir-right" aria-hidden="true">▶</span>
+                  <span class="wheel-knob" id="touchWheelKnob" aria-hidden="true"></span>
+                </div>
+              </div>
+
+              <div class="touch-right">
+                <button class="touch-jump-btn" id="touchJumpBtn" type="button" aria-label="Saltar">
+                  <span>⬆</span>
+                </button>
               </div>
             </div>
           </section>
 
-          <!-- Controles táctiles arcade: rueda virtual + botón impulso + botón salto -->
-          <div class="touch-controls" id="touchControls" aria-label="Controles táctiles en pantalla">
-            <div class="touch-left">
-              <div class="virtual-wheel" id="touchWheel" role="slider" aria-label="Rueda direccional: mover izquierda, derecha o arriba para saltar" aria-valuemin="-1" aria-valuemax="1" aria-valuenow="0">
-                <span class="wheel-dir dir-up" aria-hidden="true">▲</span>
-                <span class="wheel-dir dir-left" aria-hidden="true">◀</span>
-                <span class="wheel-dir dir-right" aria-hidden="true">▶</span>
-                <span class="wheel-knob" id="touchWheelKnob" aria-hidden="true"></span>
-              </div>
-              <span class="touch-hint">Rueda</span>
-            </div>
-
-            <div class="touch-right">
-              <button class="touch-boost-btn" id="touchBoostBtn" type="button" aria-label="Impulso de fuego">
-                <span>🔥</span>
-                <small>Fuego</small>
-              </button>
-              <button class="touch-jump-btn" id="touchJumpBtn" type="button" aria-label="Saltar">
-                <span>⬆</span>
-                <small>Saltar</small>
-              </button>
-            </div>
-          </div>
-
           <footer class="controls">
-            <span>Teclado: <kbd>Espacio</kbd> <kbd>↑</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>F</kbd> · Mando o Rueda táctil</span>
+            <span class="controls-keys">Teclado: <kbd>Espacio</kbd> <kbd>↑</kbd> <kbd>←</kbd><kbd>→</kbd> <kbd>F</kbd> · Toca la pantalla para saltar</span>
             <span class="pad-status" id="padStatus">🎮 Control no detectado</span>
             <a class="controls-gift-link" href="#detalles">🎁 Bandeja de detalles</a>
           </footer>

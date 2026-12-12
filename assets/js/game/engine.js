@@ -51,9 +51,10 @@
 
   function syncBoostBtn() {
     if (!touchBoostBtn) return;
-    const ready = app.state.boostCooldown <= 0 && app.state.mode === "playing";
-    touchBoostBtn.classList.toggle("ready", ready);
-    touchBoostBtn.classList.toggle("cooling", app.state.boostCooldown > 0);
+    const playing = app.state.mode === "playing";
+    touchBoostBtn.hidden = !playing;
+    touchBoostBtn.classList.toggle("ready", playing && app.state.boostCooldown <= 0);
+    touchBoostBtn.classList.toggle("cooling", playing && app.state.boostCooldown > 0);
   }
 
   function showStageBanner(text, sub = "", accent = "#fbbf24", duration = 2.7) {
@@ -280,9 +281,9 @@
     showJessicaLine("¡Llegó mi aventón, Capitán! 🚗", 1.3, "#e11d48");
 
     overlayTitle.textContent = isNewRecord
-      ? "¡PERDISTE… pero rompiste récord! ♥"
-      : "¡PERDISTE! Se fue en carro 🚗💔";
-    overlayDesc.textContent = `Llegaste al Nivel ${app.state.level} con ${total} puntos y acumulas ${app.state.wallet} ♥ para detalles. ¡Vuelve a correr a pie y no te rindas!`;
+      ? "¡Nuevo récord! ♥"
+      : "¡PERDISTE! Se fue en carro 🚗";
+    overlayDesc.textContent = `Nivel ${app.state.level} · ${total} pts · ${app.state.wallet} ♥ para detalles`;
     startBtn.textContent = "Volver a correr 🔥";
     syncBoostBtn();
   }

@@ -21,6 +21,7 @@
     fsScoreEl: byId("fsScoreEl"),
     fsLevelEl: byId("fsLevelEl"),
     fsWalletEl: byId("fsWalletEl"),
+    fsGiftsBtn: byId("fsGiftsBtn"),
     fsSoundBtn: byId("fsSoundBtn"),
     fsExitBtn: byId("fsExitBtn"),
     soundBtn: byId("soundBtn"),

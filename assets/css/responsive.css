@@ -109,38 +109,71 @@
       }
 
       .game-shell {
-        padding: 12px;
+        padding: 10px;
         border-radius: 18px;
       }
 
       .hud {
-        gap: 8px;
+        gap: 6px;
+        margin-bottom: 10px;
       }
 
       .brand h1 {
-        font-size: 0.88rem;
+        font-size: 0.85rem;
+      }
+
+      .stats {
+        width: 100%;
+        gap: 6px;
+      }
+
+      .theme-select-wrap {
+        flex: 1 1 100%;
+        justify-content: space-between;
+      }
+
+      .theme-select {
+        max-width: none;
+        flex: 1;
       }
 
       .stat-pill {
-        padding: 5px 9px;
+        padding: 4px 8px;
+        gap: 5px;
       }
 
       .stat-label {
-        font-size: 0.62rem;
+        font-size: 0.58rem;
       }
 
       .stat-value {
-        font-size: 0.92rem;
+        font-size: 0.86rem;
       }
 
       .icon-btn {
-        width: 32px;
-        height: 32px;
+        width: 30px;
+        height: 30px;
+        font-size: 0.85rem;
+      }
+
+      .stage {
+        min-height: 206px;
+        background: #0c0617;
+      }
+
+      .stage canvas {
+        object-fit: contain;
       }
 
       .controls {
         justify-content: center;
         text-align: center;
+        margin-top: 8px;
+      }
+
+      .controls-keys,
+      .pad-status:not(.connected) {
+        display: none;
       }
 
       .gift-tray,
@@ -158,20 +191,27 @@
       }
 
       .card {
-        padding: 16px 18px;
+        padding: 12px 14px;
       }
 
       .card h2 {
-        font-size: 1.12rem;
+        font-size: 0.96rem;
+        margin-bottom: 4px;
       }
 
       .card p {
+        font-size: 0.74rem;
+        margin-bottom: 10px;
+      }
+
+      .btn-primary {
+        padding: 8px 18px;
         font-size: 0.84rem;
       }
 
       .play-badge {
-        left: 14px;
-        font-size: 0.6rem;
+        left: 12px;
+        font-size: 0.58rem;
       }
 
       .marquee-track {
@@ -188,46 +228,24 @@
         justify-content: center;
       }
 
-      /* En teléfonos en vertical mostramos la rueda y botones justo debajo del lienzo */
-      .touch-controls {
-        display: flex;
-        padding: 10px 12px;
-      }
-
-      .virtual-wheel {
-        width: 86px;
-        height: 86px;
-      }
-
-      .wheel-knob {
-        width: 38px;
-        height: 38px;
-      }
-
-      .touch-jump-btn {
-        width: 78px;
-        height: 78px;
-      }
-
-      .touch-boost-btn {
-        width: 54px;
-        height: 54px;
-      }
-
       .splash-card {
         padding: 24px 18px;
       }
-    }
 
-    /* En dispositivos táctiles siempre mostramos controles táctiles */
-    @media (pointer: coarse) {
-      .touch-controls {
-        display: flex;
+      .fs-brand {
+        display: none;
       }
     }
 
-    /* Teléfono en HORIZONTAL: juego automático a pantalla completa tipo app móvil */
-    @media (max-height: 520px) and (orientation: landscape) and (pointer: coarse) {
+    /* En pantalla completa estando en vertical mostramos el aviso discreto para girar */
+    @media (orientation: portrait) {
+      .game-shell.is-fullscreen .rotate-tip {
+        display: block;
+      }
+    }
+
+    /* Teléfono en HORIZONTAL: juego automático a pantalla completa limpio (toca para saltar) */
+    @media (max-height: 540px) and (orientation: landscape) and (pointer: coarse) {
       .site-nav,
       .hero,
       .marquee,
@@ -282,6 +300,7 @@
         flex: 1;
         width: 100%;
         height: 100%;
+        min-height: 0;
         aspect-ratio: auto;
         border-radius: 0;
         border: 0;
@@ -300,39 +319,6 @@
 
       .game-shell .fs-actions #fsExitBtn {
         display: none;
-      }
-
-      .game-shell .touch-controls {
-        display: flex;
-        position: absolute;
-        left: max(14px, env(safe-area-inset-left));
-        right: max(14px, env(safe-area-inset-right));
-        bottom: max(10px, env(safe-area-inset-bottom));
-        z-index: 9;
-        margin: 0;
-        padding: 0;
-        background: transparent;
-        border: 0;
-        pointer-events: none;
-      }
-
-      .virtual-wheel {
-        width: 88px;
-        height: 88px;
-        background: radial-gradient(circle at 35% 30%, rgba(244, 114, 182, 0.22), rgba(12, 6, 23, 0.5));
-        opacity: 0.88;
-      }
-
-      .touch-jump-btn {
-        width: 80px;
-        height: 80px;
-        opacity: 0.88;
-      }
-
-      .touch-boost-btn {
-        width: 54px;
-        height: 54px;
-        opacity: 0.88;
       }
 
       .splash-card {

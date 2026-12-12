@@ -67,19 +67,27 @@
     if (!splashIntro) return;
 
     let dismissed = false;
-    const closeSplash = (jumpToGame) => {
+    const isMobileOrApp = () => {
+      const standalone = app.pwa && app.pwa.isStandalone && app.pwa.isStandalone();
+      const coarse = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+      return Boolean(standalone || coarse || window.innerWidth <= 900);
+    };
+
+    const closeSplash = (userTapped) => {
       if (dismissed) return;
       dismissed = true;
       splashIntro.classList.add("hidden");
       document.body.classList.remove("splash-open");
       if (app.audio) app.audio.ensureAudio();
-      if (jumpToGame) {
+
+      if (isMobileOrApp() && app.input && app.input.toggleFullscreen) {
+        // Entra directo a pantalla completa horizontal como un juego móvil real
+        app.input.toggleFullscreen(true);
+      } else if (userTapped) {
         const jugar = document.getElementById("jugar");
-        const isMobileTouch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
-        if (jugar && (isMobileTouch || window.innerWidth <= 900)) {
-          jugar.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
+        if (jugar) jugar.scrollIntoView({ behavior: "smooth", block: "center" });
       }
+
       setTimeout(() => {
         splashIntro.setAttribute("aria-hidden", "true");
       }, 450);
@@ -106,7 +114,7 @@
       }
     });
 
-    setTimeout(() => closeSplash(false), 4200);
+    setTimeout(() => closeSplash(false), 3800);
   }
 
   function initNavigation() {

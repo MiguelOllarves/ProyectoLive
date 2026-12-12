@@ -20,6 +20,7 @@
 
     if (dom.bestEl) dom.bestEl.textContent = state.bestScore;
     engine.syncWalletHud();
+    engine.syncBoostBtn();
     engine.bindEvents();
 
     themeUI.init();
@@ -34,8 +35,8 @@
     if (dom.fsSoundBtn) dom.fsSoundBtn.addEventListener("click", handleToggleSound);
 
     input.init();
-    site.init();
     if (pwa) pwa.init();
+    site.init();
 
     requestAnimationFrame(engine.loop);
   }

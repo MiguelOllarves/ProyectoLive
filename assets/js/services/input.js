@@ -184,7 +184,7 @@
   }
 
   function init() {
-    const { stage, startBtn, fullscreenBtn, fsExitBtn } = app.dom;
+    const { stage, startBtn, fullscreenBtn, fsExitBtn, fsGiftsBtn } = app.dom;
 
     if ("IntersectionObserver" in window && stage) {
       const stageObserver = new IntersectionObserver((entries) => {
@@ -230,7 +230,7 @@
 
     if (stage) {
       stage.addEventListener("pointerdown", (e) => {
-        if (e.target.closest("#startBtn, #touchControls, .fs-hud")) return;
+        if (e.target.closest("#startBtn, #touchControls, #touchBoostBtn, .fs-hud")) return;
         app.engine.press();
       });
     }
@@ -257,6 +257,17 @@
       fsExitBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         toggleFullscreen(false);
+      });
+    }
+
+    if (fsGiftsBtn) {
+      fsGiftsBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        toggleFullscreen(false);
+        const target = document.getElementById("detalles");
+        if (target) {
+          setTimeout(() => target.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+        }
       });
     }
 
